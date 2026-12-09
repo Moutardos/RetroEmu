@@ -1,0 +1,39 @@
+// rom et ram sont des vecteurs parce que leur taille varie en fonction des jeux
+pub struct Cartridge {
+    rom: Vec<u8>,
+    ram: Vec<u8>,
+    mbc_type: MbcType,
+    rom_bank: usize,
+}
+
+pub enum MbcType {
+    Mbc1,
+    Mbc2,
+    Mbc3,
+    Mbc5,
+}
+
+impl Cartridge {
+    pub fn new(rom: &[u8], ram_size: usize, mbc_type: MbcType) -> Self {
+        Self {
+            rom: rom.to_vec(),
+            ram: vec![0; ram_size],
+            mbc_type,
+            rom_bank: 1,
+        }
+    }
+
+    pub fn read(&self, addr: u16) -> u8 {
+        match addr {
+            0x0000..=0x3FFF => todo!("implement read rom0"),
+            0x4000..=0x7FFF => todo!("implement read romX (memory banks)"),
+            0xA000..=0xBFFF => todo!("implement read external ram"),
+            _ => panic!("Trying to read address {addr:X} from Cartridge but this address isn't part of it")
+        }
+    }
+
+    pub fn write(&mut self, _addr: u16) {
+        // il faut switch de rom bank ici si on write a un certain endroit 
+        todo!()
+    }
+}
