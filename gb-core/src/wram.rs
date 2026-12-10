@@ -25,4 +25,8 @@ impl Wram {
             _ => panic!("Trying to read address {addr:X} from Wram but this address isn't part of it")
         }
     }
+
+    pub fn tick(&mut self) {
+        todo!()
+    }
 }

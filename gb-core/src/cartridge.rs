@@ -7,6 +7,7 @@ pub struct Cartridge {
 }
 
 pub enum MbcType {
+    None,
     Mbc1,
     Mbc2,
     Mbc3,
@@ -34,6 +35,10 @@ impl Cartridge {
 
     pub fn write(&mut self, _addr: u16) {
         // il faut switch de rom bank ici si on write a un certain endroit 
+        todo!()
+    }
+
+    pub fn tick(&mut self) {
         todo!()
     }
 }
