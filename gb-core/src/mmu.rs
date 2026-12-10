@@ -1,4 +1,4 @@
-use crate::{cartridge, ppu, wram};
+use crate::{EmulatorMode, cartridge, ppu, wram};
 
 pub struct Mmu {
     cartridge: cartridge::Cartridge,
@@ -7,11 +7,11 @@ pub struct Mmu {
 }
 
 impl Mmu {
-    pub fn new() -> Self {
+    pub fn new(mode: EmulatorMode) -> Self {
         Self {
             cartridge: cartridge::Cartridge::new(&[0; 0x8000], 0, cartridge::MbcType::Mbc1),
             ppu: ppu::Ppu::new(),
-            wram: wram::Wram::new(),
+            wram: wram::Wram::new(EmulatorMode::Dmg),
         }
     }
 
