@@ -20,4 +20,8 @@ impl Ppu {
             _ => panic!("Trying to read address {addr:X} from Ppu but this address isn't part of it")
         }
     }
+
+    pub fn tick(&mut self) {
+        todo!()
+    }
 }

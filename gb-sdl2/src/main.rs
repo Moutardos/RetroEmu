@@ -1,5 +1,5 @@
 fn main() {
-    let _ = gb_core::Emulator::new(gb_core::EmulatorMode::Dmg);
+    let _ = gb_core::Engine::new(gb_core::EmulatorMode::Dmg);
     println!("Emulator initialized!");
 
     match sdl2::init() {

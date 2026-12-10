@@ -7,13 +7,13 @@ mod ppu;
 mod cartridge;
 mod wram;
 
-pub struct Emulator {
+pub struct Engine {
     mode: EmulatorMode,
     cpu: cpu::Cpu,
     mmu: mmu::Mmu,
 }
 
-impl Emulator {
+impl Engine {
     pub fn new(mode: EmulatorMode) -> Self {
         Self {
             mode,
