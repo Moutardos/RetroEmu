@@ -13,7 +13,6 @@
     clippy::missing_errors_doc,
     clippy::match_same_arms
 )]
-pub use crate::engine::Engine;
 
 mod cartridge;
 mod cpu;

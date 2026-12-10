@@ -57,7 +57,5 @@ pub enum OpCode {
 
 
     Nop,
-
-
     NotImplemented(u8),
 }
