@@ -2,6 +2,7 @@ use crate::{cpu::opcodes::OpCode, mmu::Mmu};
 
 mod registers;
 mod opcodes;
+mod execute;
 
 // il faudra surement avoir une donnee qui tient compte du cycle actuel -_-
 #[derive(Debug, Default)]
@@ -36,4 +37,5 @@ impl Cpu {
         mmu.tick();
         byte
     }
+
 }
