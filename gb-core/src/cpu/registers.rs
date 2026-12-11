@@ -15,18 +15,6 @@ pub mod flags {
     }
 }
 
-pub mod flags{
-    pub const FLAG_Z: u8 = 0b1000_0000;
-    pub const FLAG_N: u8 = 0b0100_0000;
-    pub const FLAG_H: u8 = 0b0010_0000;
-    pub const FLAG_C: u8 = 0b0001_0000;
-    // Create the flag to be set via condition for each one
-    pub const fn from(z: bool, n: bool, h: bool, c: bool) -> u8 {
-        (z as u8) << 7 | (n as u8) << 6 | (h as u8) << 5 | (c as u8) << 4
-    }
-}
-
-
 #[derive(Default, Debug)]
 pub struct Registers {
     a: u8, f: u8, // Accumulator | Flags
@@ -68,11 +56,7 @@ impl Registers {
         pc
     }
 
-<<<<<<< HEAD
     pub fn get_r8(&self, reg: &R8) -> u8 {
-=======
-    pub const fn get_r8(&self, reg: &R8) -> u8 {
->>>>>>> 73cf220 (feat: generic set/get flag)
         match reg {
             R8::A => self.a,
             R8::B => self.b,

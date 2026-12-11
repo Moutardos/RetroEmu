@@ -5,7 +5,7 @@
     clippy::unwrap_used,
     clippy::all,
     clippy::pedantic,
-    clippy::nursery,
+    clippy::nursery
 )]
 #![allow(
     clippy::missing_const_for_fn,
@@ -13,6 +13,8 @@
     clippy::missing_errors_doc,
     clippy::match_same_arms
 )]
+
+pub use crate::engine::Engine;
 
 mod cartridge;
 mod cpu;
