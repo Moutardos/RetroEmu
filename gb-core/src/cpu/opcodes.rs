@@ -37,9 +37,9 @@ pub struct Vec {
 
 pub enum OpCode {
     // Parti Samy
-    LDr8r8(R8, R8),
-    LDr8n8(R8, N8),
-    Ldr16n16(R16, N16),
+    LdR8R8(R8, R8),     // LD r8,r8
+    LdR8N8(R8, N8),     // LD r8,n8
+    LdR16N16(R16, N16), // LD r16,n16
 
     // Parti Wael
 
