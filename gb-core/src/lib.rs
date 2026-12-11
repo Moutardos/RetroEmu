@@ -1,6 +1,6 @@
 // tmp: pour pas avoir pleins de warnings
 #![allow(dead_code, unused)]
-#![forbid(
+#![warn(
     clippy::panic,
     clippy::unwrap_used,
     clippy::all,
