@@ -12,11 +12,10 @@ pub struct Registers {
 
 impl Registers {
     // You should always advance pc when fetching a byte in the cpu!
-    // TODO: tu me dis si c'est OK SAMY
     pub fn get_inc_pc(&mut self) -> u16
     {
         let pc: u16 = self.pc;
-        self.pc.wrapping_add(1);
+        self.pc = pc.wrapping_add(1);
         pc
     }
 
