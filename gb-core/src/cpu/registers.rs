@@ -6,7 +6,7 @@ pub mod flags{
     pub const FLAG_H: u8 = 0b0010_0000;
     pub const FLAG_C: u8 = 0b0001_0000;
     // Create the flag to be set via condition for each one
-    pub const fn from(z: bool, n: bool, h: bool, c: bool) -> u8 {
+    pub fn from(z: bool, n: bool, h: bool, c: bool) -> u8 {
         (z as u8) << 7 | (n as u8) << 6 | (h as u8) << 5 | (c as u8) << 4
     }
 }
@@ -30,7 +30,7 @@ impl Registers {
         pc
     }
 
-    pub const fn get_r8(&self, reg: &R8) -> u8 {
+    pub fn get_r8(&self, reg: &R8) -> u8 {
         match reg {
             R8::A => self.a,
             R8::B => self.b,
@@ -91,7 +91,8 @@ impl Registers {
 
     fn set_flags(&mut self, flags: u8)
     {
-        self.f = flags & 0xF0;
+        let new_flag = self.f & 0xF0 & flags;  
+        self.f |= new_flag;
     }
 
     fn set_flag(&mut self, mask: u8, value: bool) {
