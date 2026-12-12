@@ -19,6 +19,7 @@ mod mmu;
 mod ppu;
 mod wram;
 
+#[derive(Debug, Clone, Copy)]
 pub enum EmulatorMode {
     Dmg,
     Cgb,

@@ -12,11 +12,10 @@ pub struct Registers {
 
 impl Registers {
     // You should always advance pc when fetching a byte in the cpu!
-    // TODO: tu me dis si c'est OK SAMY
     pub fn get_inc_pc(&mut self) -> u16
     {
         let pc: u16 = self.pc;
-        self.pc.wrapping_add(1);
+        self.pc = pc.wrapping_add(1);
         pc
     }
 
@@ -48,6 +47,8 @@ impl Registers {
             R16::Bc => u16::from_le_bytes([self.c, self.b]),
             R16::De => u16::from_le_bytes([self.e, self.d]),
             R16::Hl => u16::from_le_bytes([self.l, self.h]),
+            R16::Sp => self.sp,
+            R16::Pc => self.pc
         }
     }
 
@@ -67,32 +68,46 @@ impl Registers {
                 self.h = high;
                 self.l = low
             }
+            R16::Sp => self.sp = value,
+            R16::Pc => self.pc = value,
         }
     }
     
     fn get_flag_z(&self) -> bool {
-        todo!()
+        (self.f & 0b1000_0000) > 0
     }
     fn get_flag_n(&self) -> bool {
-        todo!()
+        (self.f & 0b0100_0000) > 0
     }
     fn get_flag_h(&self) -> bool {
-        todo!()
+        (self.f & 0b0010_0000) > 0
     }
     fn get_flag_c(&self) -> bool {
-        todo!()
+        (self.f & 0b0001_0000) > 0
     }
 
     fn set_flag_z(&mut self, value: bool) {
-        todo!()
+        match value {
+            true => self.f |= 0b1000_0000,
+            false => self.f &= 0b0111_1111,
+        }
     }
     fn set_flag_n(&mut self, value: bool) {
-        todo!()
+        match value {
+            true => self.f |= 0b0100_0000,
+            false => self.f &= 0b1011_1111,
+        }
     }
     fn set_flag_h(&mut self, value: bool) {
-        todo!()
+        match value {
+            true => self.f |= 0b0010_0000,
+            false => self.f &= 0b1101_1111,
+        }
     }
     fn set_flag_c(&mut self, value: bool) {
-        todo!()
+        match value {
+            true => self.f |= 0b0001_0000,
+            false => self.f &= 0b1110_1111,
+        }
     }
 }

@@ -17,16 +17,26 @@ impl Wram {
 
     pub fn read(&self, addr: u16) -> u8 {
         match addr {
-            0xC000..=0xCFFF => todo!("implement read wram0"),
+            0xC000..=0xCFFF => self.wram[(addr - 0xC000) as usize],
             0xD000..=0xDFFF => match self.mode {
-                EmulatorMode::Dmg => todo!("implement read wram1"),
-                EmulatorMode::Cgb => todo!("implement read wramX (with bank)")
+                EmulatorMode::Dmg => self.wram[(addr - 0xC000) as usize],
+                EmulatorMode::Cgb => self.wram[(addr - 0xC000) as usize + (self.bank - 1) * 0x1000]
             },
             _ => panic!("Trying to read address {addr:X} from Wram but this address isn't part of it")
         }
     }
 
+    pub fn write(&mut self, addr: u16, value: u8) {
+        match addr {
+            0xC000..=0xCFFF => self.wram[(addr - 0xC000) as usize] = value,
+            0xD000..=0xDFFF => match self.mode {
+                EmulatorMode::Dmg => self.wram[(addr - 0xC000) as usize] = value,
+                EmulatorMode::Cgb => self.wram[(addr - 0xC000) as usize + (self.bank - 1) * 0x1000] = value,
+            },
+            _ => panic!("Trying to write address {addr:X} from Wram but this address isn't part of it")
+        }
+    }
+
     pub fn tick(&mut self) {
-        todo!()
     }
 }

@@ -14,6 +14,8 @@ pub enum R16 {
     Bc,
     De,
     Hl,
+    Sp,
+    Pc
 }
 
 type N8 = u8;
