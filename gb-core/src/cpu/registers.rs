@@ -48,6 +48,8 @@ impl Registers {
             R16::Bc => u16::from_le_bytes([self.c, self.b]),
             R16::De => u16::from_le_bytes([self.e, self.d]),
             R16::Hl => u16::from_le_bytes([self.l, self.h]),
+            R16::Sp => self.sp,
+            R16::Pc => self.pc
         }
     }
 
@@ -67,6 +69,8 @@ impl Registers {
                 self.h = high;
                 self.l = low
             }
+            R16::Sp => self.sp = value,
+            R16::Pc => self.pc = value,
         }
     }
     
