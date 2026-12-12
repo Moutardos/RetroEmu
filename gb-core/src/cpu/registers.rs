@@ -1,5 +1,17 @@
 use crate::cpu::opcodes::{OpCode, R8, R16};
 
+pub mod flags{
+    pub const FLAG_Z: u8 = 0b1000_0000;
+    pub const FLAG_N: u8 = 0b0100_0000;
+    pub const FLAG_H: u8 = 0b0010_0000;
+    pub const FLAG_C: u8 = 0b0001_0000;
+    // Create the flag to be set via condition for each one
+    pub const fn from(z: bool, n: bool, h: bool, c: bool) -> u8 {
+        (z as u8) << 7 | (n as u8) << 6 | (h as u8) << 5 | (c as u8) << 4
+    }
+}
+
+
 #[derive(Default, Debug)]
 pub struct Registers {
     a: u8, f: u8, // Accumulator | Flags
@@ -11,12 +23,6 @@ pub struct Registers {
 }
 
 impl Registers {
-    const FLAG_Z: u8 = 0b1000_0000;
-    const FLAG_N: u8 = 0b0100_0000;
-    const FLAG_H: u8 = 0b0010_0000;
-    const FLAG_C: u8 = 0b0001_0000;
-
-
     // You should always advance pc when fetching a byte in the cpu!
     pub fn get_inc_pc(&mut self) -> u16 {
         let pc: u16 = self.pc;
@@ -36,7 +42,7 @@ impl Registers {
         }
     }
 
-    pub const fn set_r8(&mut self, reg: &R8, value: u8) {
+    pub fn set_r8(&mut self, reg: &R8, value: u8) {
         match reg {
             R8::A => self.a = value,
             R8::B => self.b = value,
@@ -48,7 +54,7 @@ impl Registers {
         }
     }
 
-    pub const fn get_r16(&self, reg: &R16) -> u16 {
+    pub fn get_r16(&self, reg: &R16) -> u16 {
         match reg {
             R16::Bc => u16::from_le_bytes([self.c, self.b]),
             R16::De => u16::from_le_bytes([self.e, self.d]),
@@ -58,7 +64,7 @@ impl Registers {
         }
     }
 
-    pub const fn set_r16(&mut self, reg: &R16, value: u16) {
+    pub fn set_r16(&mut self, reg: &R16, value: u16) {
         let [low, high] = value.to_le_bytes();
 
         match reg {
@@ -81,6 +87,11 @@ impl Registers {
 
     fn get_flag(&self, mask: u8) -> bool {
         (self.f & mask) > 0
+    }
+
+    fn set_flags(&mut self, flags: u8)
+    {
+        self.f = flags & 0xF0;
     }
 
     fn set_flag(&mut self, mask: u8, value: bool) {
