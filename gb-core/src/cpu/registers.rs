@@ -75,28 +75,40 @@ impl Registers {
     }
     
     fn get_flag_z(&self) -> bool {
-        todo!()
+        (self.f & 0b1000_0000) > 0
     }
     fn get_flag_n(&self) -> bool {
-        todo!()
+        (self.f & 0b0100_0000) > 0
     }
     fn get_flag_h(&self) -> bool {
-        todo!()
+        (self.f & 0b0010_0000) > 0
     }
     fn get_flag_c(&self) -> bool {
-        todo!()
+        (self.f & 0b0001_0000) > 0
     }
 
     fn set_flag_z(&mut self, value: bool) {
-        todo!()
+        match value {
+            true => self.f |= 0b1000_0000,
+            false => self.f &= 0b0111_1111,
+        }
     }
     fn set_flag_n(&mut self, value: bool) {
-        todo!()
+        match value {
+            true => self.f |= 0b0100_0000,
+            false => self.f &= 0b1011_1111,
+        }
     }
     fn set_flag_h(&mut self, value: bool) {
-        todo!()
+        match value {
+            true => self.f |= 0b0010_0000,
+            false => self.f &= 0b1101_1111,
+        }
     }
     fn set_flag_c(&mut self, value: bool) {
-        todo!()
+        match value {
+            true => self.f |= 0b0001_0000,
+            false => self.f &= 0b1110_1111,
+        }
     }
 }
