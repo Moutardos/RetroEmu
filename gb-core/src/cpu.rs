@@ -67,6 +67,6 @@ impl Cpu {
             OpCode::NotImplemented(code) => println!("{code:X} (not implemented)"),
             _ => println!("{instruction:?}")
         }
-        self.execute_op(instruction);
+        self.execute_op(mmu, instruction);
     }
 }
