@@ -1,7 +1,5 @@
 use crate::{
-    cpu::opcodes::{OpCode, R8, R16},
-    cpu::registers::Registers,
-    mmu::Mmu,
+    EmulatorMode, cpu::{opcodes::{OpCode, R8, R16}, registers::Registers}, mmu::Mmu,
 };
 
 mod execute;
@@ -15,6 +13,13 @@ pub struct Cpu {
 }
 
 impl Cpu {
+    pub fn after_boot_state(mode: EmulatorMode) -> Self {
+        Self {
+            registers: Registers::after_boot_state(mode),
+            cycles: 0,
+        }
+    }
+
     fn tick(&mut self, mmu: &mut Mmu) {
         mmu.tick();
         self.cycles += 1;
@@ -51,7 +56,17 @@ impl Cpu {
         match op {
             0x00 => OpCode::Nop,
             0x01 => OpCode::LdR16N16(R16::Bc, self.step_u16(mmu)),
-            _ => todo!(),
+            _ => OpCode::NotImplemented(op),
         }
+    }
+
+    pub fn step(&mut self, mmu: &mut Mmu) {
+        print!("{:#06X} = ", self.registers.get_r16(&R16::Pc));
+        let instruction = self.fetch_op(mmu);
+        match instruction {
+            OpCode::NotImplemented(code) => println!("{code:X} (not implemented)"),
+            _ => println!("{instruction:?}")
+        }
+        self.execute_op(mmu, instruction);
     }
 }

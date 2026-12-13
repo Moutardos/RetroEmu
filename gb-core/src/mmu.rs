@@ -1,3 +1,5 @@
+use std::{io, path::Path};
+
 use crate::{EmulatorMode, cartridge, ppu, wram};
 
 pub struct Mmu {
@@ -55,5 +57,9 @@ impl Mmu {
         self.cartridge.tick();
         self.ppu.tick();
         self.wram.tick();
+    }
+
+    pub fn load_rom(&mut self, path: &Path) -> Result<(), io::Error> {
+        self.cartridge.load_file(path)
     }
 }
