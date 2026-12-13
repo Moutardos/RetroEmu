@@ -91,8 +91,7 @@ impl Registers {
 
     fn set_flags(&mut self, flags: u8)
     {
-        let new_flag = self.f & 0xF0 & flags;  
-        self.f |= new_flag;
+        self.f &= flags | 0xF0;
     }
 
     fn set_flag(&mut self, mask: u8, value: bool) {
