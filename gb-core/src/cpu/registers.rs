@@ -1,4 +1,4 @@
-use crate::cpu::opcodes::{OpCode, R8, R16};
+use crate::{EmulatorMode, cpu::opcodes::{OpCode, R8, R16}};
 
 pub mod flags{
     pub const FLAG_Z: u8 = 0b1000_0000;
@@ -23,6 +23,30 @@ pub struct Registers {
 }
 
 impl Registers {
+    // https://gbdev.io/pandocs/Power_Up_Sequence.html#cpu-registers
+    // note : il faudra peut etre separer le mode CGB(DMG) et le mode CGB normal
+    pub fn after_boot_state(mode: EmulatorMode) -> Self {
+        match mode {
+            EmulatorMode::Dmg => Self {
+                a: 0x01, f: 0b1000_0000, // https://gbdev.io/pandocs/Power_Up_Sequence.html#footnote-dmg_c
+                b: 0x00, c: 0x13,
+                d: 0x00, e: 0xD8,
+                h: 0x01, l: 0x4D,
+                pc: 0x0100,
+                sp: 0xFFFE,
+            },
+            EmulatorMode::Cgb => Self {
+                a: 0x11, f: 0b1000_0000,
+                b: 0x00, c: 0x00,
+                d: 0xFF, e: 0x56,
+                h: 0x00, l: 0x0D,
+                pc: 0x0100,
+                sp: 0xFFFE,
+            },
+        }
+
+    }
+
     // You should always advance pc when fetching a byte in the cpu!
     pub fn get_inc_pc(&mut self) -> u16 {
         let pc: u16 = self.pc;
