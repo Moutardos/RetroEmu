@@ -5,7 +5,10 @@ use crate::{
 };
 
 mod execute;
+#[cfg(not(test))]
 mod opcodes;
+#[cfg(test)]
+pub mod opcodes;
 mod registers;
 
 #[derive(Default, Debug)]
@@ -54,4 +57,15 @@ impl Cpu {
             _ => todo!(),
         }
     }
+
+    pub fn step(&mut self, mmu: &mut Mmu) {
+        let instruction = self.fetch_op(mmu);
+        self.execute_op(mmu, instruction);
+    }
+
+    #[cfg(test)]
+    pub fn registers(&mut self) -> &mut Registers {
+        &mut self.registers
+    }
 }
+

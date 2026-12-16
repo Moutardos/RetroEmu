@@ -33,6 +33,7 @@ impl Registers {
     pub fn get_r8(&self, reg: &R8) -> u8 {
         match reg {
             R8::A => self.a,
+            R8::F => self.f,
             R8::B => self.b,
             R8::C => self.c,
             R8::D => self.d,
@@ -45,6 +46,7 @@ impl Registers {
     pub fn set_r8(&mut self, reg: &R8, value: u8) {
         match reg {
             R8::A => self.a = value,
+            R8::F => self.f = value,
             R8::B => self.b = value,
             R8::C => self.c = value,
             R8::D => self.d = value,

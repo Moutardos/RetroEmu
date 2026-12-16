@@ -2,6 +2,7 @@
 
 pub enum R8 {
     A,
+    F,
     B,
     C,
     D,

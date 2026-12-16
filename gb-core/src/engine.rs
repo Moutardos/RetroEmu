@@ -14,4 +14,9 @@ impl Engine {
             mmu: crate::mmu::Mmu::new(EmulatorMode::Dmg),
         }
     }
+
+    #[cfg(test)]
+    pub fn step(&mut self) {
+        self.cpu.step(&mut self.mmu);
+    }
 }
