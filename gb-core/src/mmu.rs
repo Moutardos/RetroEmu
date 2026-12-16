@@ -9,7 +9,7 @@ pub struct Mmu {
     ie: u8,
 
     #[cfg(test)]
-    pub mem: Box<[u8; 0xFFFF]>,
+    pub mem: Box<[u8; 0xFFFF + 1]>,
 }
 
 impl Mmu {
@@ -23,7 +23,7 @@ impl Mmu {
             ie: 0,
 
             #[cfg(test)]
-            mem: Box::new([0u8; 0xFFFF]),
+            mem: Box::new([0u8; 0xFFFF + 1]),
         }
     }
 
