@@ -43,6 +43,7 @@ mod single_step_tests {
         initial: State,
         #[serde(rename = "final")]
         expected: State,
+        cycles: Vec<(Option<u16>, Option<u8>, String)>
     }
 
     fn test_op(file_name: &str) {
@@ -96,6 +97,13 @@ mod single_step_tests {
             assert_eq!(f, case.expected.f, "{}  f={} expected={}", case.name, f, case.expected.f);
             assert_eq!(h, case.expected.h, "{}  h={} expected={}", case.name, h, case.expected.h);
             assert_eq!(l, case.expected.l, "{}  l={} expected={}", case.name, l, case.expected.l);
+
+            let ram = mmu.mem.as_ref();
+            for (addr, value) in case.expected.ram {
+                assert_eq!(ram[addr as usize], value, "{}  byte at address {} is {}, expected {}", case.name, addr, ram[addr as usize], value)
+            }
+
+            assert_eq!(mmu.cycles.len(), case.cycles.len(), "number of cycles: {}, expected {}", mmu.cycles.len(), case.cycles.len());
         }
     }
 

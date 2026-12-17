@@ -21,19 +21,37 @@ impl Cpu {
     fn tick(&mut self, mmu: &mut Mmu) {
         mmu.tick();
         self.cycles += 1;
+
+        #[cfg(test)]
+        mmu.cycles.push((None, None, String::from("---")));
     }
 
     // It's a wrapper from mmu.read() that also inform it that a cycle has passed
     fn read_byte(&mut self, mmu: &mut Mmu, addr: u16) -> u8 {
         let byte: u8 = mmu.read(addr);
+        
         self.tick(mmu);
+
+        #[cfg(test)]
+        {
+            mmu.cycles.pop();
+            mmu.cycles.push((Some(addr), None, String::from("r-m")));
+        }
+        
         byte
     }
 
     // It's a wrapper from mmu.write() that also inform it that a cycle has passed
     fn write_byte(&mut self, mmu: &mut Mmu, addr: u16, byte: u8) {
         mmu.write(addr, byte);
+
         self.tick(mmu);
+        
+        #[cfg(test)]
+        {
+            mmu.cycles.pop();
+            mmu.cycles.push((Some(addr), Some(byte), String::from("-wm")));
+        }
     }
 
     fn step_u8(&mut self, mmu: &mut Mmu) -> u8 {
