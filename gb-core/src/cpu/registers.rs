@@ -85,15 +85,15 @@ impl Registers {
         }
     }
 
-    fn get_flag(&self, mask: u8) -> bool {
+    pub fn get_flag(&self, mask: u8) -> bool {
         (self.f & mask) > 0
     }
 
-    fn set_flags(&mut self, flags: u8) {
+    pub fn set_flags(&mut self, flags: u8) {
         self.f = flags & 0xF0;
     }
 
-    fn set_flag(&mut self, mask: u8, value: bool) {
+    pub fn set_flag(&mut self, mask: u8, value: bool) {
         match value {
             true => self.f |= mask,
             false => self.f &= !mask,
