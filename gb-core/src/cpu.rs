@@ -43,7 +43,7 @@ impl Cpu {
         let high = self.step_u8(mmu);
         u16::from_le_bytes([low, high])
     }
-
+    
     // Engine will fetch op and then execute it
     pub fn fetch_op(&mut self, mmu: &mut Mmu) -> OpCode {
         let op = self.step_u8(mmu);
@@ -51,6 +51,10 @@ impl Cpu {
         match op {
             0x00 => OpCode::Nop,
             0x01 => OpCode::LdR16N16(R16::Bc, self.step_u16(mmu)),
+            0x07 => OpCode::RlcA,
+            0x08 => OpCode::RrcA,
+            0x09 => OpCode::RlA,
+            0x10 => OpCode::RrA,
             _ => todo!(),
         }
     }

@@ -1,5 +1,8 @@
 // https://rgbds.gbdev.io/docs/v1.0.4/gbz80.7
 
+mod bitops;
+pub mod bitshift;
+
 pub enum R8 {
     A,
     B,
@@ -15,7 +18,7 @@ pub enum R16 {
     De,
     Hl,
     Sp,
-    Pc
+    Pc,
 }
 
 type N8 = u8;
@@ -47,9 +50,16 @@ pub enum OpCode {
 
     // Parti Loic
 
-
-
-
+    //  Rotate, shift and bit operations
+    /// A rotation is 1 cycle, without the Z flag
+    RlcA,
+    RrcA,
+    RlA,
+    RrA,
+    RlcR8(R8),
+    RrcR8(R8),
+    RlR8(R8),
+    RrR8(R8),
 
     Nop,
 }
