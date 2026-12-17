@@ -1,5 +1,5 @@
 use crate::FrontSDL;
 
-impl FrontSDL{
-    pub fn draw(&self){}
+impl FrontSDL {
+    pub fn draw(&self) {}
 }

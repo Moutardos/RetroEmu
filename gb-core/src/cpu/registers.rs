@@ -1,16 +1,19 @@
-use crate::{HardwareType, cpu::opcodes::{OpCode, R8, R16}};
+use crate::{
+    HardwareType,
+    cpu::opcodes::{OpCode, R8, R16},
+};
 
-pub mod flags{
+pub mod flags {
     pub const FLAG_Z: u8 = 0b1000_0000;
     pub const FLAG_N: u8 = 0b0100_0000;
     pub const FLAG_H: u8 = 0b0010_0000;
     pub const FLAG_C: u8 = 0b0001_0000;
     // Create the flag to be set via condition for each one
+    #[allow(clippy::fn_params_excessive_bools)]
     pub fn from(z: bool, n: bool, h: bool, c: bool) -> u8 {
-        (z as u8) << 7 | (n as u8) << 6 | (h as u8) << 5 | (c as u8) << 4
+        u8::from(z) << 7 | u8::from(n) << 6 | u8::from(h) << 5 | u8::from(c) << 4
     }
 }
-
 
 #[derive(Default, Debug)]
 pub struct Registers {
@@ -28,7 +31,7 @@ impl Registers {
     pub fn after_boot_state(mode: HardwareType) -> Self {
         match mode {
             HardwareType::Dmg => Self {
-                a: 0x01, f: 0b1000_0000, // https://gbdev.io/pandocs/Power_Up_Sequence.html#footnote-dmg_c
+                a: 0x01, f: 0x80, // https://gbdev.io/pandocs/Power_Up_Sequence.html#footnote-dmg_c
                 b: 0x00, c: 0x13,
                 d: 0x00, e: 0xD8,
                 h: 0x01, l: 0x4D,
@@ -36,7 +39,7 @@ impl Registers {
                 sp: 0xFFFE,
             },
             HardwareType::Cgb => Self {
-                a: 0x11, f: 0b1000_0000,
+                a: 0x11, f: 0x80,
                 b: 0x00, c: 0x00,
                 d: 0xFF, e: 0x56,
                 h: 0x00, l: 0x0D,
@@ -44,7 +47,6 @@ impl Registers {
                 sp: 0xFFFE,
             },
         }
-
     }
 
     // You should always advance pc when fetching a byte in the cpu!
@@ -113,15 +115,15 @@ impl Registers {
         (self.f & mask) > 0
     }
 
-    fn set_flags(&mut self, flags: u8)
-    {
-        self.f &= flags & 0xF0;
+    fn set_flags(&mut self, flags: u8) {
+        self.f = flags & 0xF0;
     }
 
     fn set_flag(&mut self, mask: u8, value: bool) {
-        match value {
-            true => self.f |= mask,
-            false => self.f &= !mask,
+        if value {
+            self.f |= mask;
+        } else {
+            self.f &= !mask;
         }
     }
 }

@@ -14,7 +14,7 @@ pub struct Mmu {
 impl Mmu {
     pub fn new(mode: HardwareType) -> Self {
         Self {
-            cartridge: cartridge::Cartridge::new(&[0; 0x8000], 0, cartridge::MbcType::Mbc1),
+            cartridge: cartridge::Cartridge::new(Vec::new(), 0, cartridge::MbcType::Mbc1),
             ppu: ppu::Ppu::new(mode),
             wram: wram::Wram::new(mode),
             io_reg: [0; 0x80],
@@ -34,7 +34,7 @@ impl Mmu {
             0xFEA0..=0xFEFF => todo!("PROHIBITED AREA!!"),
             0xFF00..=0xFF7F => self.io_reg[(addr - 0xFF00) as usize],
             0xFF80..=0xFFFE => self.high_ram[(addr - 0xFF80) as usize],
-            0xFFFF => self.ie
+            0xFFFF => self.ie,
         }
     }
 
@@ -49,7 +49,7 @@ impl Mmu {
             0xFEA0..=0xFEFF => todo!("PROHIBITED AREA!!"),
             0xFF00..=0xFF7F => self.io_reg[(addr - 0xFF00) as usize] = value,
             0xFF80..=0xFFFE => self.high_ram[(addr - 0xFF80) as usize] = value,
-            0xFFFF => self.ie = value
+            0xFFFF => self.ie = value,
         }
     }
 

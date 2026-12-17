@@ -10,6 +10,7 @@ pub struct Engine {
 
 // Engine contains the function accesible from front
 impl Engine {
+    #[must_use]
     pub fn new(mode: HardwareType) -> Self {
         Self {
             mode,
@@ -17,23 +18,19 @@ impl Engine {
             mmu: crate::mmu::Mmu::new(HardwareType::Dmg),
         }
     }
-    
-    pub fn get_frame_buffer(&self) -> &[u8]
-    {
+
+    pub fn get_frame_buffer(&self) -> &[u8] {
         todo!()
         // Un frame buffer est un vector RGB
         // on traduit donc un vector de palettte 012 en (U8,U8,U8) * resolution
     }
-   
-    pub fn get_sound(&self) -> &[u8]
-    {
+
+    pub fn get_sound(&self) -> &[u8] {
         todo!()
         // AUDIO LOIK
     }
 
-
-    pub fn step(&mut self, input: &[u8])
-    {
+    pub fn step(&mut self, input: &[u8]) {
         // TODO mettre les touches ici
         self.cpu.step(&mut self.mmu);
         // todo!()
@@ -42,5 +39,4 @@ impl Engine {
     pub fn load_rom(&mut self, path: &Path) -> Result<(), io::Error> {
         self.mmu.load_rom(path)
     }
-
 }

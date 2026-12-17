@@ -22,9 +22,11 @@ impl Ppu {
             0x8000..=0x9FFF => match self.mode {
                 HardwareType::Dmg => self.vram[(addr - 0x8000) as usize],
                 HardwareType::Cgb => self.vram[(addr - 0x8000) as usize + self.bank * 0x2000],
-            }
+            },
             0xFE00..=0xFE9F => self.oam[(addr - 0xFE00) as usize],
-            _ => panic!("Trying to read address {addr:X} from Ppu but this address isn't part of it")
+            _ => {
+                panic!("Trying to read address {addr:X} from Ppu but this address isn't part of it")
+            }
         }
     }
 
@@ -32,13 +34,16 @@ impl Ppu {
         match addr {
             0x8000..=0x9FFF => match self.mode {
                 HardwareType::Dmg => self.vram[(addr - 0x8000) as usize] = value,
-                HardwareType::Cgb => self.vram[(addr - 0x8000) as usize + self.bank * 0x2000] = value,
-            }
+                HardwareType::Cgb => {
+                    self.vram[(addr - 0x8000) as usize + self.bank * 0x2000] = value
+                }
+            },
             0xFE00..=0xFE9F => self.oam[(addr - 0xFE00) as usize] = value,
-            _ => panic!("Trying to write address {addr:X} from Ppu but this address isn't part of it")
+            _ => panic!(
+                "Trying to write address {addr:X} from Ppu but this address isn't part of it"
+            ),
         }
     }
 
-    pub fn tick(&mut self) {
-    }
+    pub fn tick(&mut self) {}
 }

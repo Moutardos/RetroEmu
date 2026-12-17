@@ -28,7 +28,7 @@ impl Cpu {
 
     fn tick(&mut self, mmu: &mut Mmu) {
         mmu.tick();
-        self.cycles += 1;
+        self.cycles = self.cycles.wrapping_add(1);
     }
 
     // It's a wrapper from mmu.read() that also inform it that a cycle has passed
