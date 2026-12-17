@@ -1,4 +1,4 @@
-use crate::{EmulatorMode, cpu::opcodes::{OpCode, R8, R16}};
+use crate::{HardwareType, cpu::opcodes::{OpCode, R8, R16}};
 
 pub mod flags{
     pub const FLAG_Z: u8 = 0b1000_0000;
@@ -25,9 +25,9 @@ pub struct Registers {
 impl Registers {
     // https://gbdev.io/pandocs/Power_Up_Sequence.html#cpu-registers
     // note : il faudra peut etre separer le mode CGB(DMG) et le mode CGB normal
-    pub fn after_boot_state(mode: EmulatorMode) -> Self {
+    pub fn after_boot_state(mode: HardwareType) -> Self {
         match mode {
-            EmulatorMode::Dmg => Self {
+            HardwareType::Dmg => Self {
                 a: 0x01, f: 0b1000_0000, // https://gbdev.io/pandocs/Power_Up_Sequence.html#footnote-dmg_c
                 b: 0x00, c: 0x13,
                 d: 0x00, e: 0xD8,
@@ -35,7 +35,7 @@ impl Registers {
                 pc: 0x0100,
                 sp: 0xFFFE,
             },
-            EmulatorMode::Cgb => Self {
+            HardwareType::Cgb => Self {
                 a: 0x11, f: 0b1000_0000,
                 b: 0x00, c: 0x00,
                 d: 0xFF, e: 0x56,
@@ -88,7 +88,7 @@ impl Registers {
         }
     }
 
-    pub fn set_r16(&mut self, reg: &R16, value: u16) {
+    pub fn set_r16(&mut self, reg: R16, value: u16) {
         let [low, high] = value.to_le_bytes();
 
         match reg {

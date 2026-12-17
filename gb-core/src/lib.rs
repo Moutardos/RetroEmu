@@ -18,7 +18,7 @@ mod ppu;
 mod wram;
 
 #[derive(Debug, Clone, Copy)]
-pub enum EmulatorMode {
+pub enum HardwareType {
     Dmg,
     Cgb,
 }
