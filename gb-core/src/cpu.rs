@@ -1,9 +1,82 @@
-#[derive(Debug, Default)]
+use crate::{
+    HardwareType,
+    cpu::{
+        opcodes::{OpCode, R8, R16},
+        registers::Registers,
+    },
+    mmu::Mmu,
+};
+
+mod execute;
+mod opcodes;
+mod registers;
+
+#[derive(Default, Debug)]
 pub struct Cpu {
-    a: u8, f: u8,
-    b: u8, c: u8,
-    d: u8, e: u8,
-    h: u8, l: u8,
-    sp: u16,
-    pc: u16,
+    registers: Registers,
+    cycles: u32,
+    is_halt: bool,
+}
+
+impl Cpu {
+    pub fn after_boot_state(mode: HardwareType) -> Self {
+        Self {
+            registers: Registers::after_boot_state(mode),
+            ..Default::default()
+        }
+    }
+
+    fn tick(&mut self, mmu: &mut Mmu) {
+        mmu.tick();
+        self.cycles = self.cycles.wrapping_add(1);
+    }
+
+    // It's a wrapper from mmu.read() that also inform it that a cycle has passed
+    fn read_byte(&mut self, mmu: &mut Mmu, addr: u16) -> u8 {
+        let byte: u8 = mmu.read(addr);
+        self.tick(mmu);
+        byte
+    }
+
+    // It's a wrapper from mmu.write() that also inform it that a cycle has passed
+    fn write_byte(&mut self, mmu: &mut Mmu, addr: u16, byte: u8) {
+        mmu.write(addr, byte);
+        self.tick(mmu);
+    }
+
+    fn step_u8(&mut self, mmu: &mut Mmu) -> u8 {
+        let pc = self.registers.get_inc_pc();
+        self.read_byte(mmu, pc)
+    }
+
+    fn step_u16(&mut self, mmu: &mut Mmu) -> u16 {
+        let low = self.step_u8(mmu);
+        let high = self.step_u8(mmu);
+        u16::from_le_bytes([low, high])
+    }
+
+    // Engine will fetch op and then execute it
+    pub fn fetch_op(&mut self, mmu: &mut Mmu) -> OpCode {
+        let op = self.step_u8(mmu);
+
+        match op {
+            0x00 => OpCode::Nop,
+            0x01 => OpCode::LdR16N16(R16::Bc, self.step_u16(mmu)),
+            _ => OpCode::NotImplemented(op),
+        }
+    }
+
+    pub fn step(&mut self, mmu: &mut Mmu) {
+        print!("{:#06X} = ", self.registers.get_r16(R16::Pc));
+        if (self.is_halt) {
+            self.tick(mmu);
+            return;
+        }
+        let instruction = self.fetch_op(mmu);
+        match instruction {
+            OpCode::NotImplemented(code) => println!("{code:X} (not implemented)"),
+            _ => println!("{instruction:?}"),
+        }
+        self.execute_op(mmu, instruction);
+    }
 }
