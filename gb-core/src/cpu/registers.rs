@@ -56,7 +56,7 @@ impl Registers {
         pc
     }
 
-    pub fn get_r8(&self, reg: &R8) -> u8 {
+    pub fn get_r8(&self, reg: R8) -> u8 {
         match reg {
             R8::A => self.a,
             R8::B => self.b,
@@ -68,7 +68,7 @@ impl Registers {
         }
     }
 
-    pub fn set_r8(&mut self, reg: &R8, value: u8) {
+    pub fn set_r8(&mut self, reg: R8, value: u8) {
         match reg {
             R8::A => self.a = value,
             R8::B => self.b = value,
@@ -80,7 +80,7 @@ impl Registers {
         }
     }
 
-    pub fn get_r16(&self, reg: &R16) -> u16 {
+    pub fn get_r16(&self, reg: R16) -> u16 {
         match reg {
             R16::Bc => u16::from_le_bytes([self.c, self.b]),
             R16::De => u16::from_le_bytes([self.e, self.d]),
@@ -90,7 +90,7 @@ impl Registers {
         }
     }
 
-    pub fn set_r16(&mut self, reg: &R16, value: u16) {
+    pub fn set_r16(&mut self, reg: R16, value: u16) {
         let [low, high] = value.to_le_bytes();
 
         match reg {

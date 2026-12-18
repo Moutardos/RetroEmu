@@ -67,7 +67,7 @@ impl Cpu {
     }
 
     pub fn step(&mut self, mmu: &mut Mmu) {
-        print!("{:#06X} = ", self.registers.get_r16(&R16::Pc));
+        print!("{:#06X} = ", self.registers.get_r16(R16::Pc));
         if (self.is_halt) {
             self.tick(mmu);
             return;
