@@ -29,7 +29,7 @@ impl Cpu {
     // It's a wrapper from mmu.read() that also inform it that a cycle has passed
     fn read_byte(&mut self, mmu: &mut Mmu, addr: u16) -> u8 {
         let byte: u8 = mmu.read(addr);
-        
+
         self.tick(mmu);
 
         #[cfg(test)]
@@ -37,7 +37,7 @@ impl Cpu {
             mmu.cycles.pop();
             mmu.cycles.push((Some(addr), None, String::from("r-m")));
         }
-        
+
         byte
     }
 
@@ -46,11 +46,12 @@ impl Cpu {
         mmu.write(addr, byte);
 
         self.tick(mmu);
-        
+
         #[cfg(test)]
         {
             mmu.cycles.pop();
-            mmu.cycles.push((Some(addr), Some(byte), String::from("-wm")));
+            mmu.cycles
+                .push((Some(addr), Some(byte), String::from("-wm")));
         }
     }
 
@@ -86,4 +87,3 @@ impl Cpu {
         &mut self.registers
     }
 }
-

@@ -1,6 +1,6 @@
 use crate::cpu::opcodes::{OpCode, R8, R16};
 
-pub mod flags{
+pub mod flags {
     pub const FLAG_Z: u8 = 0b1000_0000;
     pub const FLAG_N: u8 = 0b0100_0000;
     pub const FLAG_H: u8 = 0b0010_0000;
@@ -11,13 +11,16 @@ pub mod flags{
     }
 }
 
-
 #[derive(Default, Debug)]
 pub struct Registers {
-    a: u8, f: u8, // Accumulator | Flags
-    b: u8, c: u8, // General purpose
-    d: u8, e: u8,
-    h: u8, l: u8,
+    a: u8,
+    f: u8, // Accumulator | Flags
+    b: u8,
+    c: u8, // General purpose
+    d: u8,
+    e: u8,
+    h: u8,
+    l: u8,
     sp: u16, // Stack pointer
     pc: u16, // Pointer to the next instruction
 }

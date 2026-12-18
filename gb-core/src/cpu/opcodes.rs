@@ -16,7 +16,7 @@ pub enum R16 {
     De,
     Hl,
     Sp,
-    Pc
+    Pc,
 }
 
 type N8 = u8;
@@ -47,10 +47,5 @@ pub enum OpCode {
     // Parti Wael
 
     // Parti Loic
-
-
-
-
-
     Nop,
 }
