@@ -9,6 +9,12 @@ pub struct Mmu {
     io_reg: [u8; 0x80],
     high_ram: [u8; 0x80 - 1],
     ie: u8,
+
+    #[cfg(test)]
+    pub mem: Box<[u8; 0xFFFF + 1]>,
+
+    #[cfg(test)]
+    pub cycles: Vec<(Option<u16>, Option<u8>, String)>,
 }
 
 impl Mmu {
@@ -20,10 +26,19 @@ impl Mmu {
             io_reg: [0; 0x80],
             high_ram: [0; 0x80 - 1],
             ie: 0,
+
+            #[cfg(test)]
+            mem: Box::new([0u8; 0xFFFF + 1]),
+
+            #[cfg(test)]
+            cycles: Vec::new(),
         }
     }
 
     pub fn read(&self, addr: u16) -> u8 {
+        #[cfg(test)]
+        return self.mem[addr as usize];
+
         match addr {
             0x0000..=0x7FFF => self.cartridge.read(addr),
             0x8000..=0x9FFF => self.ppu.read(addr),
@@ -39,6 +54,12 @@ impl Mmu {
     }
 
     pub fn write(&mut self, addr: u16, value: u8) {
+        #[cfg(test)]
+        {
+            self.mem[addr as usize] = value;
+            return;
+        }
+
         match addr {
             0x0000..=0x7FFF => self.cartridge.write(addr, value),
             0x8000..=0x9FFF => self.ppu.write(addr, value),

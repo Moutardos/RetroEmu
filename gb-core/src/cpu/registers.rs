@@ -15,6 +15,7 @@ pub mod flags {
     }
 }
 
+#[rustfmt::skip]
 #[derive(Default, Debug)]
 pub struct Registers {
     a: u8, f: u8, // Accumulator | Flags
@@ -30,6 +31,7 @@ impl Registers {
     // note : il faudra peut etre separer le mode CGB(DMG) et le mode CGB normal
     pub fn after_boot_state(mode: HardwareType) -> Self {
         match mode {
+            #[rustfmt::skip]
             HardwareType::Dmg => Self {
                 a: 0x01, f: 0x80, // https://gbdev.io/pandocs/Power_Up_Sequence.html#footnote-dmg_c
                 b: 0x00, c: 0x13,
@@ -38,6 +40,7 @@ impl Registers {
                 pc: 0x0100,
                 sp: 0xFFFE,
             },
+            #[rustfmt::skip]
             HardwareType::Cgb => Self {
                 a: 0x11, f: 0x80,
                 b: 0x00, c: 0x00,
@@ -65,6 +68,7 @@ impl Registers {
             R8::E => self.e,
             R8::H => self.h,
             R8::L => self.l,
+            R8::F => self.f,
         }
     }
 
@@ -77,6 +81,7 @@ impl Registers {
             R8::E => self.e = value,
             R8::H => self.h = value,
             R8::L => self.l = value,
+            R8::F => self.f = value,
         }
     }
 
