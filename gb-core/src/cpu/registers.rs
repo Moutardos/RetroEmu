@@ -15,16 +15,13 @@ pub mod flags {
     }
 }
 
+#[rustfmt::skip]
 #[derive(Default, Debug)]
 pub struct Registers {
-    a: u8,
-    f: u8, // Accumulator | Flags
-    b: u8,
-    c: u8, // General purpose
-    d: u8,
-    e: u8,
-    h: u8,
-    l: u8,
+    a: u8, f: u8, // Accumulator | Flags
+    b: u8, c: u8, // General purpose
+    d: u8, e: u8,
+    h: u8, l: u8,
     sp: u16, // Stack pointer
     pc: u16, // Pointer to the next instruction
 }
