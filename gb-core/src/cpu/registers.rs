@@ -31,27 +31,21 @@ impl Registers {
     // note : il faudra peut etre separer le mode CGB(DMG) et le mode CGB normal
     pub fn after_boot_state(mode: HardwareType) -> Self {
         match mode {
+            #[rustfmt::skip]
             HardwareType::Dmg => Self {
-                a: 0x01,
-                f: 0x80, // https://gbdev.io/pandocs/Power_Up_Sequence.html#footnote-dmg_c
-                b: 0x00,
-                c: 0x13,
-                d: 0x00,
-                e: 0xD8,
-                h: 0x01,
-                l: 0x4D,
+                a: 0x01, f: 0x80, // https://gbdev.io/pandocs/Power_Up_Sequence.html#footnote-dmg_c
+                b: 0x00, c: 0x13,
+                d: 0x00, e: 0xD8,
+                h: 0x01, l: 0x4D,
                 pc: 0x0100,
                 sp: 0xFFFE,
             },
+            #[rustfmt::skip]
             HardwareType::Cgb => Self {
-                a: 0x11,
-                f: 0x80,
-                b: 0x00,
-                c: 0x00,
-                d: 0xFF,
-                e: 0x56,
-                h: 0x00,
-                l: 0x0D,
+                a: 0x11, f: 0x80,
+                b: 0x00, c: 0x00,
+                d: 0xFF, e: 0x56,
+                h: 0x00, l: 0x0D,
                 pc: 0x0100,
                 sp: 0xFFFE,
             },
