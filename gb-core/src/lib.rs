@@ -1,11 +1,17 @@
 // tmp: pour pas avoir pleins de warnings
 #![allow(dead_code, unused)]
 #![warn(
-    clippy::panic,
+    // clippy::panic,
     clippy::unwrap_used,
     clippy::all,
     clippy::pedantic,
     clippy::nursery
+)]
+#![allow(
+    clippy::missing_const_for_fn,
+    clippy::needless_pass_by_value,
+    clippy::missing_errors_doc,
+    clippy::match_same_arms
 )]
 
 pub use crate::engine::Engine;
@@ -18,7 +24,7 @@ mod ppu;
 mod wram;
 
 #[derive(Debug, Clone, Copy)]
-pub enum EmulatorMode {
+pub enum HardwareType {
     Dmg,
     Cgb,
 }
@@ -29,7 +35,7 @@ mod single_step_tests {
     use std::{env, fs, path::Path};
 
     use crate::{
-        EmulatorMode,
+        HardwareType,
         cpu::{
             Cpu,
             opcodes::{R8, R16},
@@ -68,20 +74,20 @@ mod single_step_tests {
             serde_json::from_str(&file).expect("error while deserializing {file_path}");
         for case in cases {
             let mut cpu = Cpu::default();
-            let mut mmu = Mmu::new(EmulatorMode::Dmg);
+            let mut mmu = Mmu::new(HardwareType::Dmg);
 
             {
                 let registers = cpu.registers();
-                registers.set_r16(&R16::Pc, case.initial.pc);
-                registers.set_r16(&R16::Sp, case.initial.sp);
-                registers.set_r8(&R8::A, case.initial.a);
-                registers.set_r8(&R8::B, case.initial.b);
-                registers.set_r8(&R8::C, case.initial.c);
-                registers.set_r8(&R8::D, case.initial.d);
-                registers.set_r8(&R8::E, case.initial.e);
-                registers.set_r8(&R8::F, case.initial.f);
-                registers.set_r8(&R8::H, case.initial.h);
-                registers.set_r8(&R8::L, case.initial.l);
+                registers.set_r16(R16::Pc, case.initial.pc);
+                registers.set_r16(R16::Sp, case.initial.sp);
+                registers.set_r8(R8::A, case.initial.a);
+                registers.set_r8(R8::B, case.initial.b);
+                registers.set_r8(R8::C, case.initial.c);
+                registers.set_r8(R8::D, case.initial.d);
+                registers.set_r8(R8::E, case.initial.e);
+                registers.set_r8(R8::F, case.initial.f);
+                registers.set_r8(R8::H, case.initial.h);
+                registers.set_r8(R8::L, case.initial.l);
             }
 
             let ram = mmu.mem.as_mut();
@@ -93,16 +99,16 @@ mod single_step_tests {
             cpu.step(&mut mmu);
 
             let registers = cpu.registers();
-            let pc = registers.get_r16(&R16::Pc);
-            let sp = registers.get_r16(&R16::Sp);
-            let a = registers.get_r8(&R8::A);
-            let b = registers.get_r8(&R8::B);
-            let c = registers.get_r8(&R8::C);
-            let d = registers.get_r8(&R8::D);
-            let e = registers.get_r8(&R8::E);
-            let f = registers.get_r8(&R8::F);
-            let h = registers.get_r8(&R8::H);
-            let l = registers.get_r8(&R8::L);
+            let pc = registers.get_r16(R16::Pc);
+            let sp = registers.get_r16(R16::Sp);
+            let a = registers.get_r8(R8::A);
+            let b = registers.get_r8(R8::B);
+            let c = registers.get_r8(R8::C);
+            let d = registers.get_r8(R8::D);
+            let e = registers.get_r8(R8::E);
+            let f = registers.get_r8(R8::F);
+            let h = registers.get_r8(R8::H);
+            let l = registers.get_r8(R8::L);
             assert_eq!(
                 pc, case.expected.pc,
                 "{}  pc={} expected={}",

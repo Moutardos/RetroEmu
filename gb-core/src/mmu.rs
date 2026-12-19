@@ -1,4 +1,6 @@
-use crate::{EmulatorMode, cartridge, ppu, wram};
+use std::{io, path::Path};
+
+use crate::{HardwareType, cartridge, ppu, wram};
 
 pub struct Mmu {
     cartridge: cartridge::Cartridge,
@@ -16,9 +18,9 @@ pub struct Mmu {
 }
 
 impl Mmu {
-    pub fn new(mode: EmulatorMode) -> Self {
+    pub fn new(mode: HardwareType) -> Self {
         Self {
-            cartridge: cartridge::Cartridge::new(&[0; 0x8000], 0, cartridge::MbcType::Mbc1),
+            cartridge: cartridge::Cartridge::new(Vec::new(), 0, cartridge::MbcType::Mbc1),
             ppu: ppu::Ppu::new(mode),
             wram: wram::Wram::new(mode),
             io_reg: [0; 0x80],
@@ -76,5 +78,9 @@ impl Mmu {
         self.cartridge.tick();
         self.ppu.tick();
         self.wram.tick();
+    }
+
+    pub fn load_rom(&mut self, path: &Path) -> Result<(), io::Error> {
+        self.cartridge.load_file(path)
     }
 }
