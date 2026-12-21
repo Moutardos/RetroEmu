@@ -20,9 +20,11 @@ impl Wram {
             0xC000..=0xCFFF => self.wram[(addr - 0xC000) as usize],
             0xD000..=0xDFFF => match self.mode {
                 EmulatorMode::Dmg => self.wram[(addr - 0xC000) as usize],
-                EmulatorMode::Cgb => self.wram[(addr - 0xC000) as usize + (self.bank - 1) * 0x1000]
+                EmulatorMode::Cgb => self.wram[(addr - 0xC000) as usize + (self.bank - 1) * 0x1000],
             },
-            _ => panic!("Trying to read address {addr:X} from Wram but this address isn't part of it")
+            _ => panic!(
+                "Trying to read address {addr:X} from Wram but this address isn't part of it"
+            ),
         }
     }
 
@@ -31,12 +33,15 @@ impl Wram {
             0xC000..=0xCFFF => self.wram[(addr - 0xC000) as usize] = value,
             0xD000..=0xDFFF => match self.mode {
                 EmulatorMode::Dmg => self.wram[(addr - 0xC000) as usize] = value,
-                EmulatorMode::Cgb => self.wram[(addr - 0xC000) as usize + (self.bank - 1) * 0x1000] = value,
+                EmulatorMode::Cgb => {
+                    self.wram[(addr - 0xC000) as usize + (self.bank - 1) * 0x1000] = value
+                }
             },
-            _ => panic!("Trying to write address {addr:X} from Wram but this address isn't part of it")
+            _ => panic!(
+                "Trying to write address {addr:X} from Wram but this address isn't part of it"
+            ),
         }
     }
 
-    pub fn tick(&mut self) {
-    }
+    pub fn tick(&mut self) {}
 }

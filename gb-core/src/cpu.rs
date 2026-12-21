@@ -140,8 +140,8 @@ impl Cpu {
             0xF2 => OpCode::LdhACPtr,
             0xF8 => OpCode::LdHlSpe8(self.step_u8(mmu) as i8),
             0xF9 => OpCode::LdSpHl,
-            0xFA =>OpCode::LdhAN16Ptr(self.step_u16(mmu)),
-            _=> todo!()
+            0xFA => OpCode::LdhAN16Ptr(self.step_u16(mmu)),
+            _ => todo!(),
         }
     }
 }

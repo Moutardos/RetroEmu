@@ -5,12 +5,10 @@
     clippy::unwrap_used,
     clippy::all,
     clippy::pedantic,
-    clippy::nursery,
+    clippy::nursery
 )]
 
-pub use crate::{
-    engine::Engine
-};
+pub use crate::engine::Engine;
 
 mod cartridge;
 mod cpu;

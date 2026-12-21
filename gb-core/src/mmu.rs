@@ -32,7 +32,7 @@ impl Mmu {
             0xFEA0..=0xFEFF => todo!("PROHIBITED AREA!!"),
             0xFF00..=0xFF7F => self.io_reg[(addr - 0xFF00) as usize],
             0xFF80..=0xFFFE => self.high_ram[(addr - 0xFF80) as usize],
-            0xFFFF => self.ie
+            0xFFFF => self.ie,
         }
     }
 
@@ -47,7 +47,7 @@ impl Mmu {
             0xFEA0..=0xFEFF => todo!("PROHIBITED AREA!!"),
             0xFF00..=0xFF7F => self.io_reg[(addr - 0xFF00) as usize] = value,
             0xFF80..=0xFFFE => self.high_ram[(addr - 0xFF80) as usize] = value,
-            0xFFFF => self.ie = value
+            0xFFFF => self.ie = value,
         }
     }
 

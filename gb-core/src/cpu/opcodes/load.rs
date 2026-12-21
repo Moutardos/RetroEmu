@@ -1,4 +1,11 @@
-use crate::{cpu::{Cpu, opcodes::{E8, N8, N16, R8, R16}, registers::flags}, mmu::Mmu};
+use crate::{
+    cpu::{
+        Cpu,
+        opcodes::{E8, N8, N16, R8, R16},
+        registers::flags,
+    },
+    mmu::Mmu,
+};
 
 impl Cpu {
     pub fn load_r8_r8(&mut self, dest: R8, src: R8) {
@@ -112,11 +119,12 @@ impl Cpu {
 
         let half_carry = (sp_low_byte & 0x0F) + (unsigned_value & 0x0F) > 0x0F;
         let carry = sp_low_byte as u16 + unsigned_value as u16 > 0xFF;
-        
+
         let flags = flags::from(false, false, half_carry, carry);
         self.registers.set_flags(flags);
 
-        self.registers.set_r16(&R16::Hl, sp.wrapping_add_signed(value as i16));
+        self.registers
+            .set_r16(&R16::Hl, sp.wrapping_add_signed(value as i16));
 
         self.tick(mmu);
     }
