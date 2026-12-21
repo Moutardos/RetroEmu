@@ -1,6 +1,5 @@
 use gb_core::Engine;
 
-
 fn main() {
     let _ = Engine::new(gb_core::EmulatorMode::Dmg);
     println!("Emulator initialized!");

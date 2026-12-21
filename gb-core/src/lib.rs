@@ -7,6 +7,7 @@
     clippy::pedantic,
     clippy::nursery
 )]
+#![allow(clippy::missing_const_for_fn)]
 
 pub use crate::engine::Engine;
 
