@@ -30,6 +30,15 @@ impl Cpu {
             OpCode::LdN16PtrSp(value) => self.load_n16ptr_sp(mmu, value),
             OpCode::LdHlSpe8(value) => self.load_hl_spe8(mmu, value),
             OpCode::LdSpHl => self.load_sp_hl(mmu),
+            OpCode::Alu(op, src) => self.alu(op, src, mmu),
+            OpCode::AddHlR16(src) => self.add_hl_r16(src, mmu),
+            OpCode::AddSpE8(value) => self.add_sp_e8(value, mmu),
+            OpCode::IncR16(reg) => self.inc_r16(reg, mmu),
+            OpCode::DecR16(reg) => self.dec_r16(reg, mmu),
+            OpCode::Cpl => self.cpl(),
+            OpCode::Ccf => self.ccf(),
+            OpCode::Scf => self.scf(),
+            OpCode::Daa => self.daa(),
             _ => todo!(),
         }
     }

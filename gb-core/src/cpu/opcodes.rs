@@ -1,7 +1,9 @@
 // https://rgbds.gbdev.io/docs/v1.0.4/gbz80.7
 
+pub mod alu;
 mod load;
 
+#[derive(Debug, Clone, Copy)]
 pub enum R8 {
     A,
     B,
@@ -12,6 +14,7 @@ pub enum R8 {
     L,
 }
 
+#[derive(Debug, Clone, Copy)]
 pub enum R16 {
     Bc,
     De,
@@ -28,6 +31,7 @@ type E8 = i8;
 
 type U3 = u8; // 3-bit unsigned bit index (0 to 7, with 0 as the least significant bit)
 
+#[derive(Debug, Clone, Copy)]
 pub enum CC {
     Z,
     Nz,
@@ -39,6 +43,7 @@ pub struct Vec {
     // TODO
 }
 
+#[derive(Debug, Clone, Copy)]
 pub enum OpCode {
     // Parti Samy
     LdR8R8(R8, R8),     // LD r8,r8
@@ -65,6 +70,15 @@ pub enum OpCode {
     LdSpHl,             // LD SP,HL
 
     // Parti Wael
+    Alu(alu::Op, alu::Src), // ADD/ADC/SUB/SBC/CP/AND/XOR/OR A, r8/[HL]/n8 + INC/DEC r8/[HL]
+    AddHlR16(R16),          // ADD HL, r16
+    AddSpE8(E8),            // ADD SP, e8
+    IncR16(R16),            // INC r16
+    DecR16(R16),            // DEC r16
+    Cpl,                    // CPL
+    Ccf,                    // CCF
+    Scf,                    // SCF
+    Daa,                    // DAA
 
     // Parti Loic
     Nop,
