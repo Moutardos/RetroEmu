@@ -1,7 +1,7 @@
 use crate::{
     cpu::{
         Cpu,
-        opcodes::{CC, OpCode, R8, R8Hl, R16, U2, U3, shiftop::ShiftOp},
+        opcodes::{CC, OpCode, R8, R8Hl, R16, U2, U3, alu, shiftop::ShiftOp},
     },
     mmu::Mmu,
 };
@@ -20,6 +20,7 @@ use crate::{
 // c: Condition
 // TODO: check the other needed bits
 // BitsOpcode is a helper to access the information
+#[derive(Clone, Copy)]
 struct BitsOpcode {
     value: u8,
 }
@@ -29,13 +30,13 @@ impl BitsOpcode {
         Self { value }
     }
 
-    fn x(&self) -> U2 {
+    fn x(self) -> U2 {
         self.value >> 6
     }
-    fn y(&self) -> U3 {
+    fn y(self) -> U3 {
         self.value >> 3 & 0b111
     }
-    fn z(&self) -> U3 {
+    fn z(self) -> U3 {
         self.value & 0b111
     }
 
@@ -62,25 +63,45 @@ impl Cpu {
             0x00 => OpCode::Nop,
             0x01 => OpCode::LdR16N16(R16::Bc, self.step_u16(mmu)),
             0x02 => OpCode::LdR16PtrA(R16::Bc),
+            0x03 => OpCode::IncR16(R16::Bc),
+            opcode if opcode & 0xC6 == 4 => {
+                let register = R8Hl::from_bits(bit_op.y());
+                OpCode::Step8(alu::StepOp::from_bits(bit_op.z()), register) // INC/DEC r8/[HL]
+            }
             0x06 => OpCode::LdR8N8(R8::B, self.step_u8(mmu)),
             // Bitshift operations on register A
             0x07 | 0x0F | 0x17 | 0x1F => OpCode::ShiftA(bit_op.y()),
             0x08 => OpCode::LdN16PtrSp(self.step_u16(mmu)),
+            0x09 => OpCode::AddHlR16(R16::Bc),
             0x0A => OpCode::LdAR16Ptr(R16::Bc),
+            0x0B => OpCode::DecR16(R16::Bc),
             0x0E => OpCode::LdR8N8(R8::C, self.step_u8(mmu)),
             0x11 => OpCode::LdR16N16(R16::De, self.step_u16(mmu)),
             0x12 => OpCode::LdR16PtrA(R16::De),
+            0x13 => OpCode::IncR16(R16::De),
             0x16 => OpCode::LdR8N8(R8::D, self.step_u8(mmu)),
+            0x19 => OpCode::AddHlR16(R16::De),
             0x1A => OpCode::LdAR16Ptr(R16::De),
+            0x1B => OpCode::DecR16(R16::De),
             0x1E => OpCode::LdR8N8(R8::E, self.step_u8(mmu)),
             0x22 => OpCode::LdHliPtrA,
+            0x23 => OpCode::IncR16(R16::Hl),
             0x26 => OpCode::LdR8N8(R8::H, self.step_u8(mmu)),
+            0x27 => OpCode::Daa,
+            0x29 => OpCode::AddHlR16(R16::Hl),
             0x2A => OpCode::LdAHliPtr,
+            0x2B => OpCode::DecR16(R16::Hl),
             0x2E => OpCode::LdR8N8(R8::L, self.step_u8(mmu)),
+            0x2F => OpCode::Cpl,
             0x32 => OpCode::LdHldPtrA,
+            0x33 => OpCode::IncR16(R16::Sp),
             0x36 => OpCode::LdHlPtrN8(self.step_u8(mmu)),
+            0x37 => OpCode::Scf,
+            0x39 => OpCode::AddHlR16(R16::Sp),
             0x3A => OpCode::LdAHldPtr,
+            0x3B => OpCode::DecR16(R16::Sp),
             0x3E => OpCode::LdR8N8(R8::A, self.step_u8(mmu)),
+            0x3F => OpCode::Ccf,
             0x40 => OpCode::LdR8R8(R8::B, R8::B),
             0x41 => OpCode::LdR8R8(R8::B, R8::C),
             0x42 => OpCode::LdR8R8(R8::B, R8::D),
@@ -171,8 +192,19 @@ impl Cpu {
             // Rst is a call with only 1 byte read, the target is inside the opcode
             0xC7 | 0xCF | 0xD7 | 0xDF | 0xE7 | 0xEF | 0xF7 | 0xFF => OpCode::Rst(op & 0x38),
 
+            0xCB => !unreachable!(), // TODO:A part pour l'instant
+            opcode @ 0x80..=0xBF => {
+                let register = R8Hl::from_bits(bit_op.z());
+                let value = self.read_r8(mmu, register);
+                OpCode::Alu(alu::Op::from_bits(bit_op.y()), value) // ADD/ADC/SUB/SBC/CP/AND/XOR/OR A, r8/[HL]
+            }
+            opcode if opcode & 0xC7 == 0xC6 => {
+                let byte = self.step_u8(mmu);
+                OpCode::Alu(alu::Op::from_bits(bit_op.y()), byte) // ADD/ADC/SUB/SBC/CP/AND/XOR/OR A, n8
+            }
             0xE0 => OpCode::LdhN16PtrA(0xFF00 | (self.step_u8(mmu) as u16)),
             0xE2 => OpCode::LdhCPtrA,
+            0xE8 => OpCode::AddSpE8(self.step_u8(mmu).cast_signed()),
             0xEA => OpCode::LdhN16PtrA(self.step_u16(mmu)),
             0xF0 => OpCode::LdhAN16Ptr(0xFF00 | (self.step_u8(mmu) as u16)),
             0xF2 => OpCode::LdhACPtr,

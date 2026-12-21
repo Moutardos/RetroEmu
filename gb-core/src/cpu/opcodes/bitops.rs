@@ -1,8 +1,11 @@
-use crate::{cpu::{
-    Cpu,
-    opcodes::{R8Hl, U3, shiftop::ShiftOp},
-    registers::flags::{self, FLAG_C, FLAG_H, FLAG_N, FLAG_Z},
-}, mmu::Mmu};
+use crate::{
+    cpu::{
+        Cpu,
+        opcodes::{R8Hl, U3, shiftop::ShiftOp},
+        registers::flags::{self, FLAG_C, FLAG_H, FLAG_N, FLAG_Z},
+    },
+    mmu::Mmu,
+};
 
 impl Cpu {
     // CB function, Z is set
@@ -34,7 +37,8 @@ impl Cpu {
     pub fn bitget_r8(&mut self, reg: R8Hl, bit_index: U3, mmu: &mut Mmu) {
         let r8: u8 = self.read_r8(mmu, reg);
 
-        self.registers.set_flag(FLAG_Z, (r8 & (1 << bit_index)) == 0);
+        self.registers
+            .set_flag(FLAG_Z, (r8 & (1 << bit_index)) == 0);
         self.registers.set_flag(FLAG_N, false);
         self.registers.set_flag(FLAG_H, true);
     }
