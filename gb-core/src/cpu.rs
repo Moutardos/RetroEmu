@@ -1,7 +1,5 @@
 use crate::{
-    cpu::opcodes::{OpCode, R8, R16},
-    cpu::registers::Registers,
-    mmu::Mmu,
+    cpu::{opcodes::{OpCode, R8, R8Hl, R16}, registers::Registers}, mmu::Mmu,
 };
 
 mod execute;
@@ -31,6 +29,27 @@ impl Cpu {
     fn write_byte(&mut self, mmu: &mut Mmu, addr: u16, byte: u8) {
         mmu.write(addr, byte);
         self.tick(mmu);
+    }
+
+    // [hl] work as a register and need to be read from mmu
+    pub fn read_r8(&mut self, mmu: &mut Mmu, r: R8Hl) -> u8 {
+        match r {
+            R8Hl::Reg(reg) => self.registers.get_r8(reg), // 0 tick
+            R8Hl::Hl => {
+                let addr = self.registers.get_r16(R16::Hl);
+                self.read_byte(mmu, addr) // 1 tick
+            }
+        }
+    }
+
+    pub fn write_r8(&mut self, mmu: &mut Mmu, r: R8Hl, value: u8) {
+        match r {
+            R8Hl::Reg(reg) => self.registers.set_r8(reg, value),
+            R8Hl::Hl => {
+                let addr = self.registers.get_r16(R16::Hl);
+                self.write_byte(mmu, addr, value);
+            }
+        }
     }
 
     fn step_u8(&mut self, mmu: &mut Mmu) -> u8 {
@@ -143,5 +162,6 @@ impl Cpu {
             0xFA =>OpCode::LdhAN16Ptr(self.step_u16(mmu)),
             _=> todo!()
         }
+        }
     }
-}
+
