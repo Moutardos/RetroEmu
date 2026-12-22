@@ -1,6 +1,6 @@
 use crate::{
     cpu::{
-        opcodes::{OpCode, R8, R8Hl, R16},
+        opcodes::{CC, OpCode, R8, R8Hl, R16, bitshift::ShiftOp},
         registers::Registers,
     },
     mmu::Mmu,
@@ -156,7 +156,11 @@ impl Cpu {
             0x7D => OpCode::LdR8R8(R8::A, R8::L),
             0x7E => OpCode::LdR8HlPtr(R8::A),
             0x7F => OpCode::LdR8R8(R8::A, R8::A),
+            // TODO: Temporaire, a voir si on fait les opcode en suivant logique de "block"
+            0xC0 | 0xC8 | 0xD0 | 0xD8 => OpCode::RetCond(CC::from_byte(op >> 3 & 0x07)),
+            0xC9 => OpCode::Ret,
             0xCB => self.fetch_cb(mmu),
+            0xD9 => OpCode::RetI,
             0xE0 => OpCode::LdhN16PtrA(0xFF00 | (self.step_u8(mmu) as u16)),
             0xE2 => OpCode::LdhCPtrA,
             0xEA => OpCode::LdhN16PtrA(self.step_u16(mmu)),
@@ -184,17 +188,7 @@ impl Cpu {
             // Todo: en theorie je pourrais faire Opcode::Shift(n, register), je sais pas si
             // ca rend l'opcode de base trop abstrait vous me dites
             // Operation 0: Bitshift
-            0x00 => match n {
-                0x0 => OpCode::RlcR8(register),
-                0x1 => OpCode::RrcR8(register),
-                0x2 => OpCode::RlR8(register),
-                0x3 => OpCode::RrR8(register),
-                0x4 => OpCode::SlaR8(register),
-                0x5 => OpCode::SraR8(register),
-                0x6 => OpCode::Swap(register),
-                0x7 => OpCode::SrlR8(register),
-                _ => unreachable!(),
-            },
+            0x00 => OpCode::Shift(ShiftOp::from_byte(n), register),
             0x01 => OpCode::Nop, // Operation 1 GetBit:   L = Bit index          R = Register8
             0x02 => OpCode::Nop, // Operation 2 BitTo0:   L = Bit index          R = Register8
             0x03 => OpCode::Nop, // Operation 3 SetBit:   L = Bit index          R = Register8

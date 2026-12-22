@@ -1,10 +1,13 @@
 // https://rgbds.gbdev.io/docs/v1.0.4/gbz80.7
 
+use crate::cpu::opcodes::bitshift::ShiftOp;
+
 // use crate::cpu::registers::Register8;
 mod bitops;
 pub mod bitshift;
 mod load;
 pub mod translator;
+mod jump;
 
 type N8 = u8;
 
@@ -78,6 +81,18 @@ pub enum CC {
     Nc,
 }
 
+impl CC {
+    pub fn from_byte(bits: U3) -> Self {
+        match bits & 0b11 {
+            0x00 => CC::Z,
+            0x01 => CC::Nz,
+            0x02 => CC::C,
+            0x03 => CC::Nc,
+            _ => unreachable!(),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy)]
 pub struct Vec {
     // TODO
@@ -112,21 +127,17 @@ pub enum OpCode {
     // Parti Wael
 
     // Parti Loic
-
+    CAL,
+    RetCond(CC),
+    Ret,
+    RetI,
     //  Rotate, shift and bit operations
     /// A rotation is 1 cycle, without the Z flag
     RlcA,
     RrcA,
     RlA,
     RrA,
-    // In the future R8 == R8Hl
-    RlcR8(R8Hl),
-    RrcR8(R8Hl),
-    RlR8(R8Hl),
-    RrR8(R8Hl),
-    SlaR8(R8Hl),
-    SraR8(R8Hl),
-    SrlR8(R8Hl),
-    Swap(R8Hl),
+    // CB bitshift, 2 cycle, Z flag
+    Shift(ShiftOp, R8Hl), //RLC, RRC, RLR, RRR, SLA, SRA, SRL, SWAP
     Nop,
 }
