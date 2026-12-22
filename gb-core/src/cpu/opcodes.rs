@@ -1,8 +1,10 @@
 // https://rgbds.gbdev.io/docs/v1.0.4/gbz80.7
 
 // use crate::cpu::registers::Register8;
-
+mod bitops;
+pub mod bitshift;
 mod load;
+pub mod translator;
 
 type N8 = u8;
 
@@ -21,7 +23,7 @@ pub enum R8 {
     D,
     E,
     H,
-    L
+    L,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -53,7 +55,7 @@ pub enum R16 {
     De,
     Hl,
     Sp,
-    Pc
+    Pc,
 }
 
 impl R16 {
@@ -111,9 +113,20 @@ pub enum OpCode {
 
     // Parti Loic
 
-
-
-
-
+    //  Rotate, shift and bit operations
+    /// A rotation is 1 cycle, without the Z flag
+    RlcA,
+    RrcA,
+    RlA,
+    RrA,
+    // In the future R8 == R8Hl
+    RlcR8(R8Hl),
+    RrcR8(R8Hl),
+    RlR8(R8Hl),
+    RrR8(R8Hl),
+    SlaR8(R8Hl),
+    SraR8(R8Hl),
+    SrlR8(R8Hl),
+    Swap(R8Hl),
     Nop,
 }

@@ -1,5 +1,4 @@
-use crate::{cpu::{Cpu, opcodes::OpCode}, mmu::Mmu};
-
+use crate::{cpu::{Cpu, opcodes::{OpCode, bitshift::ShiftOp}}, mmu::Mmu};
 impl Cpu {
     pub fn execute_op(&mut self, mmu: &mut Mmu, opcode: OpCode) {
         // ici on appelle les fonctions dans cpu/opcodes/
@@ -27,7 +26,10 @@ impl Cpu {
             OpCode::LdN16PtrSp(value) => self.load_n16ptr_sp(mmu, value),
             OpCode::LdHlSpe8(value) => self.load_hl_spe8(mmu, value),
             OpCode::LdSpHl => self.load_sp_hl(mmu),
-            _ => todo!()
+            OpCode::RlcR8(r8) => self.shift(r8, ShiftOp::Rlc,mmu ),
+            OpCode::RlR8(r8) => self.shift(r8, ShiftOp::Rl, mmu),
+            // OpCode::RlcA => self.shift(ShiftOp::Rlc, mmu),
+            _ => todo!(),
         }
     }
 }
