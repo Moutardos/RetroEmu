@@ -26,8 +26,10 @@ impl Cpu {
             OpCode::LdN16PtrSp(value) => self.load_n16ptr_sp(mmu, value),
             OpCode::LdHlSpe8(value) => self.load_hl_spe8(mmu, value),
             OpCode::LdSpHl => self.load_sp_hl(mmu),
-            OpCode::RlcR8(r8) => self.shift(r8, ShiftOp::Rlc,mmu ),
-            OpCode::RlR8(r8) => self.shift(r8, ShiftOp::Rl, mmu),
+            OpCode::Shift(op_index, r8) => {
+                let shift_op = ShiftOp::from_byte(op_index);
+                self.shift(r8, shift_op, mmu, true)
+            }
             // OpCode::RlcA => self.shift(ShiftOp::Rlc, mmu),
             _ => todo!(),
         }

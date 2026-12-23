@@ -1,16 +1,58 @@
 use crate::{
     cpu::{
         Cpu,
-        opcodes::{CC, OpCode, R8, R8Hl, R16, bitshift::ShiftOp},
+        opcodes::{CC, OpCode, R8, R8Hl, R16, U2, U3, bitshift::ShiftOp},
     },
     mmu::Mmu,
 };
+
+// Using [[Pandoc]] and https://archive.gbdev.io/salvage/decoding_gbz80_opcodes/Decoding%20Gamboy%20Z80%20Opcodes.html.
+// A opcode can be defined as such:
+// Bits
+//   7   6   5   4   3   2   1   0
+// +---+---+---+---+---+---+---+---+
+// |   x   |     y     |     z     |
+// +---+---+---+---+---+---+---+---+
+//             |   c   |
+// x: Famille d'instruction
+// y: Colonne 1: Mostly source
+// z: Colonne 2: Destination, condition, index, sous op-code
+// c: Condition
+// TODO: check the other needed bits
+// BitsOpcode is a helper to access the information
+struct BitsOpcode {
+    value: u8,
+}
+
+impl BitsOpcode {
+    pub fn from_u8(value: u8) -> Self {
+        Self { value }
+    }
+
+    fn x(&self) -> U2 {
+        self.value >> 6
+    }
+    fn y(&self) -> U3 {
+        self.value >> 3 & 0b111
+    }
+    fn z(&self) -> U3 {
+        self.value & 0b111
+    }
+}
 
 impl Cpu {
     // Engine will fetch op and then execute it
     pub fn fetch_op(&mut self, mmu: &mut Mmu) -> OpCode {
         let op = self.step_u8(mmu);
+        let bit_op = BitsOpcode::from_u8(op);
 
+        if (op == 0xCB) {
+            let op = self.step_u8(mmu);
+            let bit_op = BitsOpcode::from_u8(op);
+            return self.block_cb(bit_op);
+        }
+
+        // TODO: Separer le match par bit_op.x ?
         match op {
             0x00 => OpCode::Nop,
             0x01 => OpCode::LdR16N16(R16::Bc, self.step_u16(mmu)),
@@ -96,11 +138,7 @@ impl Cpu {
             0x7D => OpCode::LdR8R8(R8::A, R8::L),
             0x7E => OpCode::LdR8HlPtr(R8::A),
             0x7F => OpCode::LdR8R8(R8::A, R8::A),
-            // TODO: Temporaire, a voir si on fait les opcode en suivant logique de "block"
-            0xC0 | 0xC8 | 0xD0 | 0xD8 => OpCode::RetCond(CC::from_byte(op >> 3 & 0x07)),
-            0xC9 => OpCode::Ret,
-            0xCB => self.fetch_cb(mmu),
-            0xD9 => OpCode::RetI,
+            0xCB => !unreachable!(), // TODO:A part pour l'instant
             0xE0 => OpCode::LdhN16PtrA(0xFF00 | (self.step_u8(mmu) as u16)),
             0xE2 => OpCode::LdhCPtrA,
             0xEA => OpCode::LdhN16PtrA(self.step_u16(mmu)),
@@ -114,21 +152,15 @@ impl Cpu {
     }
 
     // On 1 byte of CB:
-    // O: Operation type 2 bits
-    // N: Left  3 bits
-    // R: Register8
-    // O O N N N R R R
-    // TODO: fonction helper pour extraire les registres dans opcode
-    fn fetch_cb(&mut self, mmu: &mut Mmu) -> OpCode {
-        let op_cb = self.step_u8(mmu);
-        let operation = op_cb >> 6;
-        let n = op_cb >> 3 & 0x07;
-        let register = R8Hl::from_bits(op_cb & 0x07);
-        match op_cb >> 6 {
+    // y: Bit index or Bitshift Op
+    // z: Register8
+    fn block_cb(&mut self, bit_op: BitsOpcode) -> OpCode {
+        let register = R8Hl::from_bits(bit_op.z());
+        match bit_op.x() {
             // Todo: en theorie je pourrais faire Opcode::Shift(n, register), je sais pas si
             // ca rend l'opcode de base trop abstrait vous me dites
             // Operation 0: Bitshift
-            0x00 => OpCode::Shift(ShiftOp::from_byte(n), register),
+            0x00 => OpCode::Shift(bit_op.y(), register),
             0x01 => OpCode::Nop, // Operation 1 GetBit:   L = Bit index          R = Register8
             0x02 => OpCode::Nop, // Operation 2 BitTo0:   L = Bit index          R = Register8
             0x03 => OpCode::Nop, // Operation 3 SetBit:   L = Bit index          R = Register8

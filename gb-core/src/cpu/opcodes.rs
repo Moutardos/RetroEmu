@@ -13,6 +13,7 @@ type N16 = u16;
 type E8 = i8;
 
 type U3 = u8; // 3-bit unsigned bit
+type U2 = u8; // 2-bit unsigned bit
 
 // Physical Registers
 #[derive(Debug, Clone, Copy)]
@@ -119,14 +120,7 @@ pub enum OpCode {
     RrcA,
     RlA,
     RrA,
-    // In the future R8 == R8Hl
-    RlcR8(R8Hl),
-    RrcR8(R8Hl),
-    RlR8(R8Hl),
-    RrR8(R8Hl),
-    SlaR8(R8Hl),
-    SraR8(R8Hl),
-    SrlR8(R8Hl),
-    Swap(R8Hl),
+    // CB bitshift, 2 cycle, Z flag
+    Shift(U3, R8Hl), //RLC, RRC, RLR, RRR, SLA, SRA, SRL, SWAP
     Nop,
 }
