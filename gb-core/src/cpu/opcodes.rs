@@ -4,7 +4,7 @@
 mod bitops;
 pub mod bitshift;
 mod load;
-pub mod translator;
+pub mod decoder;
 
 type N8 = u8;
 
