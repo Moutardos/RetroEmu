@@ -1,6 +1,7 @@
 // https://rgbds.gbdev.io/docs/v1.0.4/gbz80.7
 
 mod load;
+mod stack;
 
 #[derive(Debug, Clone, Copy)]
 pub enum R8 {
@@ -15,6 +16,7 @@ pub enum R8 {
 
 #[derive(Debug, Clone, Copy)]
 pub enum R16 {
+    Af,
     Bc,
     De,
     Hl,
@@ -68,6 +70,10 @@ pub enum OpCode {
     LdN16PtrSp(N16),    // LD [n16],SP
     LdHlSpe8(E8),       // LD HL,SP+e8
     LdSpHl,             // LD SP,HL
+    PushR16(R16),       // PUSH r16
+    PopR16(R16),        // POP r16
+    Ei,
+    Di,
 
     // Parti Wael
 

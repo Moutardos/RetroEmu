@@ -7,10 +7,13 @@ use crate::{
 mod execute;
 mod opcodes;
 mod registers;
+mod interrupts;
 
 #[derive(Default, Debug)]
 pub struct Cpu {
     registers: Registers,
+    ime: bool,
+    ime_scheduled: bool,
     cycles: u32,
 }
 
@@ -133,14 +136,24 @@ impl Cpu {
             0x7D => OpCode::LdR8R8(R8::A, R8::L),
             0x7E => OpCode::LdR8HlPtr(R8::A),
             0x7F => OpCode::LdR8R8(R8::A, R8::A),
+            0xC1 => OpCode::PopR16(R16::Bc),
+            0xC5 => OpCode::PushR16(R16::Bc),
+            0xD1 => OpCode::PopR16(R16::De),
+            0xD5 => OpCode::PushR16(R16::De),
             0xE0 => OpCode::LdhN16PtrA(0xFF00 | (self.step_u8(mmu) as u16)),
+            0xE1 => OpCode::PopR16(R16::Hl),
             0xE2 => OpCode::LdhCPtrA,
+            0xE5 => OpCode::PushR16(R16::Hl),
             0xEA => OpCode::LdhN16PtrA(self.step_u16(mmu)),
             0xF0 => OpCode::LdhAN16Ptr(0xFF00 | (self.step_u8(mmu) as u16)),
+            0xF1 => OpCode::PopR16(R16::Af),
             0xF2 => OpCode::LdhACPtr,
+            0xF3 => OpCode::Di,
+            0xF5 => OpCode::PushR16(R16::Af),
             0xF8 => OpCode::LdHlSpe8(self.step_u8(mmu) as i8),
             0xF9 => OpCode::LdSpHl,
-            0xFA =>OpCode::LdhAN16Ptr(self.step_u16(mmu)),
+            0xFA => OpCode::LdhAN16Ptr(self.step_u16(mmu)),
+            0xFB => OpCode::Ei,
             _=> todo!()
         }
     }

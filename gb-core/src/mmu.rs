@@ -58,6 +58,7 @@ impl Mmu {
     }
 }
 
+#[repr(u16)]
 pub enum HR {
     JOYP = 0xFF00,
     SB = 0xFF01,
@@ -120,4 +121,26 @@ pub enum HR {
     PCM12 = 0xFF76,
     PCM34 = 0xFF77,
     IE = 0xFFFF,
+}
+
+#[derive(Debug, Clone, Copy)]
+#[repr(u16)]
+pub enum Interrupt {
+    VBlank = 0x0040,
+    Lcd = 0x0048,
+    Timer = 0x0050,
+    Serial = 0x0058,
+    Joypad = 0x0060,
+}
+
+impl Interrupt {
+    pub fn bit_pos(&self) -> u8 {
+        match self {
+            Interrupt::VBlank => 0,
+            Interrupt::Lcd => 1,
+            Interrupt::Timer => 2,
+            Interrupt::Serial => 3,
+            Interrupt::Joypad => 4,
+        }
+    }
 }
