@@ -11,7 +11,7 @@ pub struct Mmu {
     ie: u8,
 
     #[cfg(test)]
-    pub mem: Box<[u8; 0xFFFF + 1]>,
+    pub mem: Vec<u8>,
 
     #[cfg(test)]
     pub cycles: Vec<(Option<u16>, Option<u8>, String)>,
@@ -28,7 +28,7 @@ impl Mmu {
             ie: 0,
 
             #[cfg(test)]
-            mem: Box::new([0u8; 0xFFFF + 1]),
+            mem: vec![0u8; 0xFFFF + 1],
 
             #[cfg(test)]
             cycles: Vec::new(),

@@ -67,37 +67,56 @@ mod single_step_tests {
         cycles: Vec<(Option<u16>, Option<u8>, String)>,
     }
 
+    macro_rules! assert_regs {
+        ($case:expr; $( $reg:ident ) , *) => {
+            $(
+                assert_eq!(
+                    $reg, $case.expected.$reg,
+                    "{}  pc={} expected={}",
+                    $case.name, $reg, $case.expected.$reg
+                );
+            )*
+        };
+    }
+
+    fn set_register(cpu: &mut Cpu, state: &State) {
+        let registers = cpu.registers();
+        registers.set_r16(R16::Pc, state.pc);
+        registers.set_r16(R16::Sp, state.sp);
+        registers.set_r8(R8::A, state.a);
+        registers.set_r8(R8::B, state.b);
+        registers.set_r8(R8::C, state.c);
+        registers.set_r8(R8::D, state.d);
+        registers.set_r8(R8::E, state.e);
+        registers.set_r8(R8::F, state.f);
+        registers.set_r8(R8::H, state.h);
+        registers.set_r8(R8::L, state.l);
+    }
+
+    fn set_ram(mmu: &mut Mmu, state: &State) {
+        let ram = &mut mmu.mem;
+        for (addr, value) in &state.ram {
+            ram[*addr as usize] = *value;
+        }
+    }
+
+    #[allow(clippy::many_single_char_names)]
     fn test_op(file_name: &str) {
         let path = Path::new("tests/sm83/v1/").join(file_name);
-        let file = fs::read_to_string(&path).expect(&format!("file not found {path:?}"));
+        let file = fs::read_to_string(&path).unwrap_or_else(|_| panic!("file not found {path:?}"));
         let cases: Vec<Test> =
             serde_json::from_str(&file).expect("error while deserializing {file_path}");
         for case in cases {
             let mut cpu = Cpu::default();
             let mut mmu = Mmu::new(HardwareType::Dmg);
 
-            {
-                let registers = cpu.registers();
-                registers.set_r16(R16::Pc, case.initial.pc);
-                registers.set_r16(R16::Sp, case.initial.sp);
-                registers.set_r8(R8::A, case.initial.a);
-                registers.set_r8(R8::B, case.initial.b);
-                registers.set_r8(R8::C, case.initial.c);
-                registers.set_r8(R8::D, case.initial.d);
-                registers.set_r8(R8::E, case.initial.e);
-                registers.set_r8(R8::F, case.initial.f);
-                registers.set_r8(R8::H, case.initial.h);
-                registers.set_r8(R8::L, case.initial.l);
-            }
-
-            let ram = mmu.mem.as_mut();
-            for (addr, value) in case.initial.ram {
-                ram[addr as usize] = value;
-            }
+            set_register(&mut cpu, &case.initial);
+            set_ram(&mut mmu, &case.initial);
 
             // single step
             cpu.step(&mut mmu);
 
+            // checking registers
             let registers = cpu.registers();
             let pc = registers.get_r16(R16::Pc);
             let sp = registers.get_r16(R16::Sp);
@@ -109,66 +128,21 @@ mod single_step_tests {
             let f = registers.get_r8(R8::F);
             let h = registers.get_r8(R8::H);
             let l = registers.get_r8(R8::L);
-            assert_eq!(
-                pc, case.expected.pc,
-                "{}  pc={} expected={}",
-                case.name, pc, case.expected.pc
-            );
-            assert_eq!(
-                sp, case.expected.sp,
-                "{}  sp={} expected={}",
-                case.name, sp, case.expected.sp
-            );
-            assert_eq!(
-                a, case.expected.a,
-                "{}  a={} expected={}",
-                case.name, a, case.expected.a
-            );
-            assert_eq!(
-                b, case.expected.b,
-                "{}  b={} expected={}",
-                case.name, b, case.expected.b
-            );
-            assert_eq!(
-                c, case.expected.c,
-                "{}  c={} expected={}",
-                case.name, c, case.expected.c
-            );
-            assert_eq!(
-                d, case.expected.d,
-                "{}  d={} expected={}",
-                case.name, d, case.expected.d
-            );
-            assert_eq!(
-                e, case.expected.e,
-                "{}  e={} expected={}",
-                case.name, e, case.expected.e
-            );
-            assert_eq!(
-                f, case.expected.f,
-                "{}  f={} expected={}",
-                case.name, f, case.expected.f
-            );
-            assert_eq!(
-                h, case.expected.h,
-                "{}  h={} expected={}",
-                case.name, h, case.expected.h
-            );
-            assert_eq!(
-                l, case.expected.l,
-                "{}  l={} expected={}",
-                case.name, l, case.expected.l
-            );
 
-            let ram = mmu.mem.as_ref();
+            // compares each register with its case.expected one
+            assert_regs!(case; pc, sp, a, b, c, d, e, f, h, l);
+
+            // checking ram
+            let ram = &mmu.mem;
             for (addr, value) in case.expected.ram {
                 assert_eq!(
                     ram[addr as usize], value,
                     "{}  byte at address {} is {}, expected {}",
                     case.name, addr, ram[addr as usize], value
-                )
+                );
             }
 
+            // checking cycles
             assert_eq!(
                 mmu.cycles.len(),
                 case.cycles.len(),

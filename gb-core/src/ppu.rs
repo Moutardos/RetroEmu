@@ -35,7 +35,7 @@ impl Ppu {
             0x8000..=0x9FFF => match self.mode {
                 HardwareType::Dmg => self.vram[(addr - 0x8000) as usize] = value,
                 HardwareType::Cgb => {
-                    self.vram[(addr - 0x8000) as usize + self.bank * 0x2000] = value
+                    self.vram[(addr - 0x8000) as usize + self.bank * 0x2000] = value;
                 }
             },
             0xFE00..=0xFE9F => self.oam[(addr - 0xFE00) as usize] = value,
