@@ -1,5 +1,4 @@
 use crate::cpu::opcodes::{OpCode, R8, R16};
-
 pub mod flags{
     pub const FLAG_Z: u8 = 0b1000_0000;
     pub const FLAG_N: u8 = 0b0100_0000;
@@ -10,6 +9,17 @@ pub mod flags{
         (z as u8) << 7 | (n as u8) << 6 | (h as u8) << 5 | (c as u8) << 4
     }
 }
+
+// Physical Registers
+// pub enum Register8 {
+//     A,
+//     B,
+//     C,
+//     D,
+//     E,
+//     H,
+//     L,
+// }
 
 
 #[derive(Default, Debug)]
