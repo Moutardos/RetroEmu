@@ -9,6 +9,7 @@ pub enum R8 {
     E,
     H,
     L,
+    F,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -17,7 +18,7 @@ pub enum R16 {
     De,
     Hl,
     Sp,
-    Pc
+    Pc,
 }
 
 type N8 = u8;
@@ -51,11 +52,6 @@ pub enum OpCode {
     // Parti Wael
 
     // Parti Loic
-
-
-
-
-
     Nop,
     NotImplemented(u8),
 }

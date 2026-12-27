@@ -17,7 +17,7 @@ mod audio;
 mod input;
 mod video;
 
-use gb_core::{engine::Engine, HardwareType};
+use gb_core::{HardwareType, engine::Engine};
 use sdl2::Sdl;
 use std::{io, path::Path};
 
