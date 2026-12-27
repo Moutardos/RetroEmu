@@ -1,10 +1,9 @@
 // https://rgbds.gbdev.io/docs/v1.0.4/gbz80.7
 
-// use crate::cpu::registers::Register8;
 mod bitops;
-pub mod bitshift;
-mod load;
 pub mod decoder;
+mod load;
+pub mod shiftop;
 
 type N8 = u8;
 
@@ -116,10 +115,7 @@ pub enum OpCode {
 
     //  Rotate, shift and bit operations
     /// A rotation is 1 cycle, without the Z flag
-    RlcA,
-    RrcA,
-    RlA,
-    RrA,
+    ShiftA(U3), // RLC, RRC, RLR, RRR
     // CB bitshift, 2 cycle, Z flag
     Shift(U3, R8Hl), //RLC, RRC, RLR, RRR, SLA, SRA, SRL, SWAP
     Nop,

@@ -1,7 +1,7 @@
 use crate::{
     cpu::{
         Cpu,
-        opcodes::{CC, OpCode, R8, R8Hl, R16, U2, U3, bitshift::ShiftOp},
+        opcodes::{CC, OpCode, R8, R8Hl, R16, U2, U3, shiftop::ShiftOp},
     },
     mmu::Mmu,
 };

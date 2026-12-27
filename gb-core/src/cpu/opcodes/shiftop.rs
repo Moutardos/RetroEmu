@@ -3,7 +3,7 @@
 
 use crate::cpu::opcodes::U3;
 
-#[derive(Clone, Copy)]
+#[derive(Debug, Clone, Copy)]
 pub enum ShiftOp {
     // Rotate left
     Rlc,
