@@ -1,7 +1,6 @@
 // https://rgbds.gbdev.io/docs/v1.0.4/gbz80.7
 
 mod bitops;
-pub mod decoder;
 mod load;
 pub mod shiftop;
 
@@ -11,8 +10,8 @@ type N16 = u16;
 
 type E8 = i8;
 
-type U3 = u8; // 3-bit unsigned bit
-type U2 = u8; // 2-bit unsigned bit
+pub type U3 = u8; // 3-bit unsigned bit
+pub type U2 = u8; // 2-bit unsigned bit
 
 // Physical Registers
 #[derive(Debug, Clone, Copy)]

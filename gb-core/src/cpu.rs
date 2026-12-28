@@ -6,6 +6,7 @@ use crate::{
     mmu::Mmu,
 };
 
+mod fetch;
 mod execute;
 mod opcodes;
 mod registers;

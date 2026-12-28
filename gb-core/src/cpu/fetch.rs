@@ -40,6 +40,7 @@ impl BitsOpcode {
     }
 }
 
+// TODO: using traits instead of mmu
 impl Cpu {
     // Engine will fetch op and then execute it
     pub fn fetch_op(&mut self, mmu: &mut Mmu) -> OpCode {
