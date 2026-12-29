@@ -1,5 +1,8 @@
 use crate::{
-    cpu::{Cpu, opcodes::OpCode},
+    cpu::{
+        Cpu,
+        opcodes::{OpCode, R8::A, R8Hl},
+    },
     mmu::Mmu,
 };
 impl Cpu {
@@ -30,7 +33,23 @@ impl Cpu {
             OpCode::LdHlSpe8(value) => self.load_hl_spe8(mmu, value),
             OpCode::LdSpHl => self.load_sp_hl(mmu),
             OpCode::Shift(op_index, r8) => self.shift(r8, op_index, mmu, true),
-            // OpCode::RlcA => self.shift(ShiftOp::Rlc, mmu),
+            // TODO LOIC: should rework teh shift function / opcode so i don't have to import r8hl/A
+            OpCode::ShiftA(op_index) => self.shift(R8Hl::Reg(A), op_index, mmu, false),
+            OpCode::BitGet(bit_index, r8) => self.bitget_r8(r8, bit_index, mmu),
+            OpCode::BitRes(bit_index, r8) => self.bitz_r8(r8, bit_index, mmu),
+            OpCode::BitSet(bit_index, r8) => self.bitset_r8(r8, bit_index, mmu),
+
+            OpCode::Jp(addr) => self.jump_n16(mmu, addr),
+            OpCode::JpCond(cond, addr) => self.jump_cond_n16(mmu, cond, addr),
+            OpCode::JpHl => self.jump_hl(),
+            OpCode::Jr(offset) => self.jumprel_e8(mmu, offset),
+            OpCode::JrCond(cond, offset) => self.jumprel_cond_e8(mmu, cond, offset),
+            OpCode::Call(addr) => self.call_n16(mmu, addr),
+            OpCode::CallCond(cond, addr) => self.call_cond_n16(mmu, cond, addr),
+            OpCode::Rst(vector) => self.rst_vec(mmu, vector),
+            OpCode::Ret => self.ret(mmu),
+            OpCode::RetCond(cond) => self.ret_cond(mmu, cond),
+            OpCode::RetI => self.ret_interrupt(mmu),
             _ => todo!(),
         }
     }
