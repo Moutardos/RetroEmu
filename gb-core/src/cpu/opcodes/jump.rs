@@ -67,7 +67,7 @@ impl Cpu {
         }
     }
 
-    // Addr with forced value inside vector
+    // RST is a call with the value inside vector, minimal tick
     pub fn rst_vec(&mut self, mmu: &mut Mmu, vector: N8) {
         self.call_n16(mmu, N16::from(vector));
     }
