@@ -36,14 +36,14 @@ pub enum R8Hl {
 impl R8Hl {
     pub fn from_bits(bits: U3) -> Self {
         match bits & 0b111 {
-            0x00 => R8Hl::Reg(R8::B),
-            0x01 => R8Hl::Reg(R8::C),
-            0x02 => R8Hl::Reg(R8::D),
-            0x03 => R8Hl::Reg(R8::E),
-            0x04 => R8Hl::Reg(R8::H),
-            0x05 => R8Hl::Reg(R8::L),
-            0x06 => R8Hl::Hl,
-            0x07 => R8Hl::Reg(R8::A),
+            0x00 => Self::Reg(R8::B),
+            0x01 => Self::Reg(R8::C),
+            0x02 => Self::Reg(R8::D),
+            0x03 => Self::Reg(R8::E),
+            0x04 => Self::Reg(R8::H),
+            0x05 => Self::Reg(R8::L),
+            0x06 => Self::Hl,
+            0x07 => Self::Reg(R8::A),
             _ => unreachable!(),
         }
     }
@@ -60,10 +60,10 @@ pub enum R16 {
 impl R16 {
     pub fn from_bits(bits: U3) -> Self {
         match bits & 0b11 {
-            0x00 => R16::Bc,
-            0x01 => R16::De,
-            0x02 => R16::Hl,
-            0x03 => R16::Sp,
+            0x00 => Self::Bc,
+            0x01 => Self::De,
+            0x02 => Self::Hl,
+            0x03 => Self::Sp,
             _ => unreachable!(),
         }
     }
@@ -77,9 +77,16 @@ pub enum CC {
     Nc,
 }
 
-#[derive(Debug, Clone, Copy)]
-pub struct Vec {
-    // TODO
+impl CC {
+    pub fn from_bits(bits: U2) -> Self {
+        match bits & 0b11 {
+            0x00 => Self::Nz,
+            0x01 => Self::Z,
+            0x02 => Self::Nc,
+            0x03 => Self::C,
+            _ => unreachable!(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -111,6 +118,19 @@ pub enum OpCode {
     // Parti Wael
 
     // Parti Loic
+
+    // Calls, jump, ret
+    Jp(N16),           // JP n16
+    JpCond(CC, N16),   // JP cond,n16
+    JpHl,              // JP HL
+    Jr(E8),            // JR e8
+    JrCond(CC, E8),    // JR cond,e8
+    Call(N16),         // CALL n16
+    CallCond(CC, N16), // CALL cond,n16
+    Ret,               // RET
+    RetCond(CC),       // RET cond
+    RetI,              // RETI
+    Rst(N8),           // RST $xx (n8 is the addr)
 
     //  Rotate, shift and bit operations
     /// A rotation is 1 cycle, without the Z flag
