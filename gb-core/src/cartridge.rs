@@ -28,12 +28,14 @@ impl Cartridge {
             0x0000..=0x3FFF => todo!("implement read rom0"),
             0x4000..=0x7FFF => todo!("implement read romX (memory banks)"),
             0xA000..=0xBFFF => todo!("implement read external ram"),
-            _ => panic!("Trying to read address {addr:X} from Cartridge but this address isn't part of it")
+            _ => panic!(
+                "Trying to read address {addr:X} from Cartridge but this address isn't part of it"
+            ),
         }
     }
 
     pub fn write(&mut self, _addr: u16) {
-        // il faut switch de rom bank ici si on write a un certain endroit 
+        // il faut switch de rom bank ici si on write a un certain endroit
         todo!()
     }
 }
