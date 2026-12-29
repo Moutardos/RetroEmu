@@ -1,8 +1,10 @@
 // https://rgbds.gbdev.io/docs/v1.0.4/gbz80.7
 
 mod bitops;
+mod jump;
 mod load;
 pub mod shiftop;
+mod stack;
 
 type N8 = u8;
 
@@ -112,10 +114,27 @@ pub enum OpCode {
 
     // Parti Loic
 
+    // Calls, jump, ret
+    Jp(N16),            // JP n16
+    JpCond(CC, N16),    // JP cond,n16
+    JpHl,               // JP HL
+    Jr(E8),             // JR e8
+    JrCond(CC, E8),     // JR cond,e8
+    Call(N16),          // CALL n16
+    CallCond(CC, N16),  // CALL cond,n16
+    Ret,                // RET
+    RetCond(CC),        // RET cond
+    RetI,               // RETI
+    Rst(N8),            // RST $xx (n8 is the addr)
+
     //  Rotate, shift and bit operations
     /// A rotation is 1 cycle, without the Z flag
     ShiftA(U3), // RLC, RRC, RLR, RRR
     // CB bitshift, 2 cycle, Z flag
     Shift(U3, R8Hl), //RLC, RRC, RLR, RRR, SLA, SRA, SRL, SWAP
+    // CB bit ops. U3 is the index of the bit
+    BitGet(U3, R8Hl), // BIT b3,r8
+    BitRes(U3, R8Hl), // RES b3,r8
+    BitSet(U3, R8Hl), // SET b3,r8
     Nop,
 }
