@@ -1,7 +1,7 @@
 use crate::{cpu::{
     Cpu,
-    opcodes::{R8, R8Hl, shiftop::ShiftOp},
-    registers::flags::{self, FLAG_C},
+    opcodes::{R8Hl, U3, shiftop::ShiftOp},
+    registers::flags::{self, FLAG_C, FLAG_H, FLAG_N, FLAG_Z},
 }, mmu::Mmu};
 
 impl Cpu {
@@ -17,13 +17,25 @@ impl Cpu {
             .set_flags(flags::from(flag_z && res == 0, false, false, carry_out));
     }
 
-    pub fn bitset_r8(&mut self, reg: R8) {
-        todo!()
+    // set le bit a 1
+    pub fn bitset_r8(&mut self, reg: R8Hl, bit_index: U3, mmu: &mut Mmu) {
+        let r8: u8 = self.read_r8(mmu, reg);
+        self.write_r8(mmu, reg, r8 | (1 << bit_index));
     }
-    pub fn bitz_r8(&mut self, reg: R8) {
-        todo!()
+
+    // met le bit a 0.
+    pub fn bitz_r8(&mut self, reg: R8Hl, bit_index: U3, mmu: &mut Mmu) {
+        let r8: u8 = self.read_r8(mmu, reg);
+        self.write_r8(mmu, reg, r8 & !(1 << bit_index));
     }
-    pub fn bitget_r8(&mut self, reg: R8) {
-        todo!()
+
+    // Change the Z Flag depending on the value of bit_index.
+    // N H flags change anyways
+    pub fn bitget_r8(&mut self, reg: R8Hl, bit_index: U3, mmu: &mut Mmu) {
+        let r8: u8 = self.read_r8(mmu, reg);
+
+        self.registers.set_flag(FLAG_Z, (r8 & (1 << bit_index)) == 0);
+        self.registers.set_flag(FLAG_N, false);
+        self.registers.set_flag(FLAG_H, true);
     }
 }

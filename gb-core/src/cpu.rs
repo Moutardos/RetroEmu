@@ -15,6 +15,8 @@ mod registers;
 pub struct Cpu {
     registers: Registers,
     cycles: u32,
+    // Interrupt Master Enable.
+    ime: bool,
 }
 
 impl Cpu {

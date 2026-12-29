@@ -1,8 +1,10 @@
 // https://rgbds.gbdev.io/docs/v1.0.4/gbz80.7
 
 mod bitops;
+mod jump;
 mod load;
 pub mod shiftop;
+mod stack;
 
 type N8 = u8;
 
@@ -137,5 +139,9 @@ pub enum OpCode {
     ShiftA(U3), // RLC, RRC, RLR, RRR
     // CB bitshift, 2 cycle, Z flag
     Shift(U3, R8Hl), //RLC, RRC, RLR, RRR, SLA, SRA, SRL, SWAP
+    // CB bit ops. U3 is the index of the bit
+    BitGet(U3, R8Hl), // BIT b3,r8
+    BitRes(U3, R8Hl), // RES b3,r8
+    BitSet(U3, R8Hl), // SET b3,r8
     Nop,
 }
