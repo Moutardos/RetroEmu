@@ -24,7 +24,7 @@ impl Mmu {
             0xFEA0..=0xFEFF => todo!("PROHIBITED AREA!!"),
             0xFF00..=0xFF7F => todo!("io registers"),
             0xFF80..=0xFFFE => todo!("high ram"),
-            0xFFFF => todo!("IE")
+            0xFFFF => todo!("IE"),
         }
     }
 

@@ -1,10 +1,10 @@
 // tmp: pour pas avoir pleins de warnings
 #![allow(dead_code, unused)]
 
+mod cartridge;
 mod cpu;
 mod mmu;
 mod ppu;
-mod cartridge;
 mod wram;
 
 pub struct Emulator {
@@ -25,5 +25,5 @@ impl Emulator {
 
 pub enum EmulatorMode {
     Dmg,
-    Cgb
+    Cgb,
 }

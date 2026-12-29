@@ -17,7 +17,9 @@ impl Ppu {
         match addr {
             0x8000..=0x9FFF => todo!("implement read vram"),
             0xFE00..=0xFE9F => todo!("implement read oam"),
-            _ => panic!("Trying to read address {addr:X} from Ppu but this address isn't part of it")
+            _ => {
+                panic!("Trying to read address {addr:X} from Ppu but this address isn't part of it")
+            }
         }
     }
 }

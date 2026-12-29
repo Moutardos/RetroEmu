@@ -20,9 +20,11 @@ impl Wram {
             0xC000..=0xCFFF => todo!("implement read wram0"),
             0xD000..=0xDFFF => match self.mode {
                 EmulatorMode::Dmg => todo!("implement read wram1"),
-                EmulatorMode::Cgb => todo!("implement read wramX (with bank)")
+                EmulatorMode::Cgb => todo!("implement read wramX (with bank)"),
             },
-            _ => panic!("Trying to read address {addr:X} from Wram but this address isn't part of it")
+            _ => panic!(
+                "Trying to read address {addr:X} from Wram but this address isn't part of it"
+            ),
         }
     }
 }
