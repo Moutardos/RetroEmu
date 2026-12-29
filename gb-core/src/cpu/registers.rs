@@ -40,19 +40,6 @@ impl Registers {
         pc
     }
 
-    // Pop: returns sp, then increments it
-    pub fn get_inc_sp(&mut self) -> u16 {
-        let sp: u16 = self.sp;
-        self.sp = sp.wrapping_add(1);
-        sp
-    }
-
-    // Push: decrements sp, then returns it
-    pub fn get_dec_sp(&mut self) -> u16 {
-        self.sp = self.sp.wrapping_sub(1);
-        self.sp
-    }
-
     pub fn get_r8(&self, reg: R8) -> u8 {
         match reg {
             R8::A => self.a,

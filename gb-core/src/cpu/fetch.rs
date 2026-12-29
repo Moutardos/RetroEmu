@@ -38,10 +38,6 @@ impl BitsOpcode {
     fn z(&self) -> U3 {
         self.value & 0b111
     }
-
-    fn cc(&self) -> U2 {
-        (self.value >> 3) & 0b11
-    }
 }
 
 // TODO: using traits instead of mmu
@@ -51,10 +47,10 @@ impl Cpu {
         let op = self.step_u8(mmu);
         let bit_op = BitsOpcode::from_u8(op);
 
-        if op == 0xCB {
+        if (op == 0xCB) {
             let op = self.step_u8(mmu);
             let bit_op = BitsOpcode::from_u8(op);
-            return Self::block_cb(bit_op);
+            return self.block_cb(bit_op);
         }
 
         // TODO: Separer le match par bit_op.x ?
@@ -63,8 +59,6 @@ impl Cpu {
             0x01 => OpCode::LdR16N16(R16::Bc, self.step_u16(mmu)),
             0x02 => OpCode::LdR16PtrA(R16::Bc),
             0x06 => OpCode::LdR8N8(R8::B, self.step_u8(mmu)),
-            // Bitshift operations on register A
-            0x07 | 0x0F | 0x17 | 0x1F => OpCode::ShiftA(bit_op.y()),
             0x08 => OpCode::LdN16PtrSp(self.step_u16(mmu)),
             0x0A => OpCode::LdAR16Ptr(R16::Bc),
             0x0E => OpCode::LdR8N8(R8::C, self.step_u8(mmu)),
@@ -145,32 +139,7 @@ impl Cpu {
             0x7D => OpCode::LdR8R8(R8::A, R8::L),
             0x7E => OpCode::LdR8HlPtr(R8::A),
             0x7F => OpCode::LdR8R8(R8::A, R8::A),
-
-            // Relative jumps
-            0x18 => OpCode::Jr(self.step_u8(mmu) as i8),
-            0x20 | 0x28 | 0x30 | 0x38 => {
-                let cc = CC::from_bits(bit_op.cc());
-                OpCode::JrCond(cc, self.step_u8(mmu) as i8)
-            }
-            // Jumps
-            0xC3 => OpCode::Jp(self.step_u16(mmu)),
-            0xC2 | 0xCA | 0xD2 | 0xDA => {
-                let cc = CC::from_bits(bit_op.cc());
-                OpCode::JpCond(cc, self.step_u16(mmu))
-            }
-            0xE9 => OpCode::JpHl,
-            // Calls and returns
-            0xCD => OpCode::Call(self.step_u16(mmu)),
-            0xC4 | 0xCC | 0xD4 | 0xDC => {
-                let cc = CC::from_bits(bit_op.cc());
-                OpCode::CallCond(cc, self.step_u16(mmu))
-            }
-            0xC9 => OpCode::Ret,
-            0xC0 | 0xC8 | 0xD0 | 0xD8 => OpCode::RetCond(CC::from_bits(bit_op.cc())),
-            0xD9 => OpCode::RetI,
-            // Rst is a call with only 1 byte read, the target is inside the opcode
-            0xC7 | 0xCF | 0xD7 | 0xDF | 0xE7 | 0xEF | 0xF7 | 0xFF => OpCode::Rst(op & 0x38),
-
+            0xCB => !unreachable!(), // TODO:A part pour l'instant
             0xE0 => OpCode::LdhN16PtrA(0xFF00 | (self.step_u8(mmu) as u16)),
             0xE2 => OpCode::LdhCPtrA,
             0xEA => OpCode::LdhN16PtrA(self.step_u16(mmu)),
@@ -186,16 +155,16 @@ impl Cpu {
     // On 1 byte of CB:
     // y: Bit index or Bitshift Op
     // z: Register8
-    fn block_cb(bit_op: BitsOpcode) -> OpCode {
+    fn block_cb(&mut self, bit_op: BitsOpcode) -> OpCode {
         let register = R8Hl::from_bits(bit_op.z());
         match bit_op.x() {
             // Todo: en theorie je pourrais faire Opcode::Shift(n, register), je sais pas si
             // ca rend l'opcode de base trop abstrait vous me dites
             // Operation 0: Bitshift
             0x00 => OpCode::Shift(bit_op.y(), register),
-            0x01 => OpCode::BitGet(bit_op.y(), register), // Operation 1 GetBit:   L = Bit index          R = Register8
-            0x02 => OpCode::BitRes(bit_op.y(), register), // Operation 2 BitTo0:   L = Bit index          R = Register8
-            0x03 => OpCode::BitSet(bit_op.y(), register), // Operation 3 SetBit:   L = Bit index          R = Register8
+            0x01 => OpCode::Nop, // Operation 1 GetBit:   L = Bit index          R = Register8
+            0x02 => OpCode::Nop, // Operation 2 BitTo0:   L = Bit index          R = Register8
+            0x03 => OpCode::Nop, // Operation 3 SetBit:   L = Bit index          R = Register8
             _ => todo!(),
         }
     }
