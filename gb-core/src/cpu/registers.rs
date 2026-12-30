@@ -1,5 +1,4 @@
 use crate::cpu::opcodes::{OpCode, R8, R16};
-
 pub mod flags{
     pub const FLAG_Z: u8 = 0b1000_0000;
     pub const FLAG_N: u8 = 0b0100_0000;
@@ -10,6 +9,17 @@ pub mod flags{
         (z as u8) << 7 | (n as u8) << 6 | (h as u8) << 5 | (c as u8) << 4
     }
 }
+
+// Physical Registers
+// pub enum Register8 {
+//     A,
+//     B,
+//     C,
+//     D,
+//     E,
+//     H,
+//     L,
+// }
 
 
 #[derive(Default, Debug)]
@@ -28,6 +38,19 @@ impl Registers {
         let pc: u16 = self.pc;
         self.pc = pc.wrapping_add(1);
         pc
+    }
+
+    // Pop: returns sp, then increments it
+    pub fn get_inc_sp(&mut self) -> u16 {
+        let sp: u16 = self.sp;
+        self.sp = sp.wrapping_add(1);
+        sp
+    }
+
+    // Push: decrements sp, then returns it
+    pub fn get_dec_sp(&mut self) -> u16 {
+        self.sp = self.sp.wrapping_sub(1);
+        self.sp
     }
 
     pub fn get_r8(&self, reg: R8) -> u8 {
