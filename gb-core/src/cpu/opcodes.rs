@@ -1,5 +1,6 @@
 // https://rgbds.gbdev.io/docs/v1.0.4/gbz80.7
 
+pub mod alu;
 mod bitops;
 mod jump;
 mod load;
@@ -120,10 +121,22 @@ pub enum OpCode {
     PushR16(R16),       // PUSH r16
     PopR16(R16),        // POP r16
 
+    // Alu
+    Alu(alu::Op, u8),         // ADD/ADC/SUB/SBC/CP/AND/XOR/OR A, r8/[HL]/n8
+    Step8(alu::StepOp, R8Hl), // INC/DEC r8/[HL]
+    AddHlR16(R16),            // ADD HL, r16
+    AddSpE8(E8),              // ADD SP, e8
+    IncR16(R16),              // INC r16
+    DecR16(R16),              // DEC r16
+    Cpl,                      // CPL
+    Ccf,                      // CCF
+    Scf,                      // SCF
+    Daa,                      // DAA
+
     // Interrupts
-    Halt,               // HALT
-    Ei,                 // EI (enable interrupt)
-    Di,                 // DI (disable interrupt)
+    Halt, // HALT
+    Ei,   // EI (enable interrupt)
+    Di,   // DI (disable interrupt)
 
     // Calls, jump, ret
     Jp(N16),           // JP n16

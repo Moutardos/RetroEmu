@@ -53,7 +53,7 @@ impl Cpu {
     }
 
     /// CALL - RET
-    /// Store the PC in stack before going to addr 
+    /// Store the PC in stack before going to addr
     // The tick is the one inside push, no go_to
     pub fn call_n16(&mut self, mmu: &mut Mmu, addr: N16) {
         let return_addr: N16 = self.registers.get_r16(R16::Pc);

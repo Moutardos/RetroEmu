@@ -1,7 +1,10 @@
 // SP point to the last byte available
 
 use crate::{
-    cpu::{Cpu, opcodes::{N16, CC, R16}},
+    cpu::{
+        Cpu,
+        opcodes::{CC, N16, R16},
+    },
     mmu::Mmu,
 };
 

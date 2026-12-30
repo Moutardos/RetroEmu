@@ -1,13 +1,13 @@
 use crate::{
     cpu::{
-        opcodes::{OpCode, R8, R8Hl, R16},
+        opcodes::{OpCode, R8Hl, R16},
         registers::Registers,
     },
     mmu::Mmu,
 };
 
-mod fetch;
 mod execute;
+mod fetch;
 mod interrupts;
 mod opcodes;
 mod registers;
