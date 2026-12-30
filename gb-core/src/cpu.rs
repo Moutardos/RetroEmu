@@ -5,15 +5,17 @@ use crate::{
 };
 
 mod execute;
+mod interrupts;
 mod opcodes;
 mod registers;
-mod interrupts;
 
 #[derive(Default, Debug)]
 pub struct Cpu {
     registers: Registers,
     ime: bool,
     ime_scheduled: bool,
+    is_halted: bool,
+    halt_bug: bool,
     cycles: u32,
 }
 
@@ -126,7 +128,7 @@ impl Cpu {
             0x73 => OpCode::LdHlPtrR8(R8::E),
             0x74 => OpCode::LdHlPtrR8(R8::H),
             0x75 => OpCode::LdHlPtrR8(R8::L),
-            // 0x76 => HALT
+            0x76 => OpCode::Halt,
             0x77 => OpCode::LdHlPtrR8(R8::A),
             0x78 => OpCode::LdR8R8(R8::A, R8::B),
             0x79 => OpCode::LdR8R8(R8::A, R8::C),
@@ -154,7 +156,37 @@ impl Cpu {
             0xF9 => OpCode::LdSpHl,
             0xFA => OpCode::LdhAN16Ptr(self.step_u16(mmu)),
             0xFB => OpCode::Ei,
-            _=> todo!()
+            _ => OpCode::NotImplemented(op),
         }
+    }
+
+    pub fn step(&mut self, mmu: &mut Mmu) {
+        if self.is_halted {
+            self.halt_handler(mmu); // always ticks at least once
+            return;
+        }
+
+        // checks and handles interrupts
+        if let Some(interrupt) = self.interrupt_pending(mmu) {
+            self.interrupt_handler(mmu, interrupt);
+        }
+        if self.ime_scheduled {
+            // delay for enabling ime with EI
+            self.ime_scheduled = false;
+            self.ime = true;
+        }
+
+        print!("{:#06X} = ", self.registers.get_r16(R16::Pc));
+
+        // fetches the opcode and converts it to an instruction
+        let instruction = self.fetch_op(mmu);
+
+        match instruction {
+            OpCode::NotImplemented(code) => println!("{code:X} (not implemented)"),
+            _ => println!("{instruction:?}"),
+        }
+
+        // executes the instruction
+        self.execute_op(mmu, instruction);
     }
 }

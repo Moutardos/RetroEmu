@@ -1,9 +1,12 @@
-use crate::{cpu::{Cpu, opcodes::R16}, mmu::{HR, Interrupt, Mmu}, utils::{get_bit, set_bit}};
+use crate::{
+    cpu::{Cpu, opcodes::R16},
+    mmu::{HR, Interrupt, Mmu},
+    utils::{get_bit, set_bit},
+};
 
 impl Cpu {
-    // verifie si on peut executer un interrupt, doit etre appele apres l'execution d'un interrupt
-    // renvoie un Option avec soit Some(Interrupt) et l'interrupt a executer, soit None sinon
-    pub fn check_for_interrupts(&mut self, mmu: &mut Mmu) -> Option<Interrupt> {
+    // checks if an interrupt is pending, returns an Option<Interrupt> with the interrupt to execute, or None if there are none
+    pub fn interrupt_pending(&mut self, mmu: &mut Mmu) -> Option<Interrupt> {
         if !self.ime {
             return None;
         }
@@ -14,16 +17,33 @@ impl Cpu {
             return None;
         }
 
-        let interrupts = [Interrupt::VBlank, Interrupt::Lcd, Interrupt::Timer, Interrupt::Serial, Interrupt::Joypad];
+        let interrupts = [
+            Interrupt::VBlank,
+            Interrupt::Lcd,
+            Interrupt::Timer,
+            Interrupt::Serial,
+            Interrupt::Joypad,
+        ];
         for interrupt in interrupts {
-            if get_bit(interrupt_enable, interrupt.bit_pos()) && get_bit(interrupt_flag, interrupt.bit_pos()) {
+            if get_bit(interrupt_enable, interrupt.bit_pos())
+                && get_bit(interrupt_flag, interrupt.bit_pos())
+            {
                 return Some(interrupt);
             }
         }
         None
     }
 
-    pub fn handle_interrupt(&mut self, mmu: &mut Mmu, interrupt: Interrupt) {
+    pub fn halt(&mut self, mmu: &mut Mmu) {
+        if !self.ime && self.interrupt_pending(mmu).is_some() {
+            self.halt_bug = true;
+        } else {
+            self.is_halted = true;
+        }
+    }
+
+    // handles and executes an interrupt
+    pub fn interrupt_handler(&mut self, mmu: &mut Mmu, interrupt: Interrupt) {
         let interrupt_enable = mmu.read(HR::IE as u16);
         let mut interrupt_flag = mmu.read(HR::IF as u16);
         let mut sp = self.registers.get_r16(R16::Sp);
@@ -50,5 +70,19 @@ impl Cpu {
         // call interrupt handler
         self.registers.set_r16(R16::Pc, interrupt as u16);
         self.tick(mmu);
+    }
+
+    pub fn halt_handler(&mut self, mmu: &mut Mmu) {
+        self.tick(mmu);
+
+        let interrupt = match self.interrupt_pending(mmu) {
+            Some(interrput) => interrput,
+            None => return, // no interrupt is pending -> cpu stays asleep
+        };
+
+        self.is_halted = false;
+        if self.ime {
+            self.interrupt_handler(mmu, interrupt);
+        }
     }
 }

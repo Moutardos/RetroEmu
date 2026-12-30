@@ -1,12 +1,10 @@
-use crate::{cpu::{Cpu, opcodes::OpCode}, mmu::Mmu};
+use crate::{
+    cpu::{Cpu, opcodes::OpCode},
+    mmu::Mmu,
+};
 
 impl Cpu {
     pub fn execute_op(&mut self, mmu: &mut Mmu, opcode: OpCode) {
-        if self.ime_scheduled {
-            self.ime_scheduled = false;
-            self.ime = true;
-        }
-
         // ici on appelle les fonctions dans cpu/opcodes/
         match opcode {
             OpCode::Nop => {}
@@ -32,13 +30,10 @@ impl Cpu {
             OpCode::LdN16PtrSp(value) => self.load_n16ptr_sp(mmu, value),
             OpCode::LdHlSpe8(value) => self.load_hl_spe8(mmu, value),
             OpCode::LdSpHl => self.load_sp_hl(mmu),
+            OpCode::Halt => self.halt(mmu),
             OpCode::Di => self.ime = false,
             OpCode::Ei => self.ime_scheduled = true,
-            _ => todo!()
-        }
-
-        if let Some(interrupt) = self.check_for_interrupts(mmu) {
-            self.handle_interrupt(mmu, interrupt);
+            _ => todo!(),
         }
     }
 }

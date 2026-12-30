@@ -15,8 +15,8 @@ mod cpu;
 pub mod engine;
 mod mmu;
 mod ppu;
-mod wram;
 mod utils;
+mod wram;
 
 #[derive(Debug, Clone, Copy)]
 pub enum EmulatorMode {

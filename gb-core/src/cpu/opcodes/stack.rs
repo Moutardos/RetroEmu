@@ -1,4 +1,10 @@
-use crate::{cpu::{Cpu, opcodes::{CC, R16}}, mmu::Mmu};
+use crate::{
+    cpu::{
+        Cpu,
+        opcodes::{CC, R16},
+    },
+    mmu::Mmu,
+};
 
 impl Cpu {
     pub fn push_r16(&mut self, mmu: &mut Mmu, reg: R16) {
@@ -7,7 +13,7 @@ impl Cpu {
 
         sp -= 1;
         self.write_byte(mmu, sp, high);
-        
+
         sp -= 1;
         self.write_byte(mmu, sp, low);
 
@@ -27,5 +33,4 @@ impl Cpu {
         self.registers.set_r16(reg, u16::from_le_bytes([low, high]));
         self.registers.set_r16(R16::Sp, sp);
     }
-    
 }

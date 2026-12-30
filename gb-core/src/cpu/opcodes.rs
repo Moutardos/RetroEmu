@@ -21,7 +21,7 @@ pub enum R16 {
     De,
     Hl,
     Sp,
-    Pc
+    Pc,
 }
 
 type N8 = u8;
@@ -72,16 +72,13 @@ pub enum OpCode {
     LdSpHl,             // LD SP,HL
     PushR16(R16),       // PUSH r16
     PopR16(R16),        // POP r16
+    Halt,
     Ei,
     Di,
 
     // Parti Wael
 
     // Parti Loic
-
-
-
-
-
     Nop,
+    NotImplemented(u8),
 }
