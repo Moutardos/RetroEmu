@@ -1,8 +1,38 @@
 use crate::{
     cpu::{Cpu, opcodes::R16},
-    mmu::{HR, Interrupt, Mmu},
+    mmu::{HR, Mmu},
     utils::{get_bit, set_bit},
 };
+
+#[derive(Debug, Clone, Copy)]
+#[repr(u16)]
+pub enum Interrupt {
+    VBlank = 0x0040,
+    Lcd = 0x0048,
+    Timer = 0x0050,
+    Serial = 0x0058,
+    Joypad = 0x0060,
+}
+
+impl Interrupt {
+    const INTERRUPTS: [Interrupt; 5] = [
+        Interrupt::VBlank,
+        Interrupt::Lcd,
+        Interrupt::Timer,
+        Interrupt::Serial,
+        Interrupt::Joypad,
+    ];
+
+    pub fn bit_pos(&self) -> u8 {
+        match self {
+            Interrupt::VBlank => 0,
+            Interrupt::Lcd => 1,
+            Interrupt::Timer => 2,
+            Interrupt::Serial => 3,
+            Interrupt::Joypad => 4,
+        }
+    }
+}
 
 impl Cpu {
     // checks if an interrupt is pending, returns an Option<Interrupt> with the interrupt to execute, or None if there are none
@@ -17,14 +47,7 @@ impl Cpu {
             return None;
         }
 
-        let interrupts = [
-            Interrupt::VBlank,
-            Interrupt::Lcd,
-            Interrupt::Timer,
-            Interrupt::Serial,
-            Interrupt::Joypad,
-        ];
-        for interrupt in interrupts {
+        for interrupt in Interrupt::INTERRUPTS {
             if get_bit(interrupt_enable, interrupt.bit_pos())
                 && get_bit(interrupt_flag, interrupt.bit_pos())
             {
