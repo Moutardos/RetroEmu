@@ -34,12 +34,10 @@ impl Cpu {
             OpCode::LdHlSpe8(value) => self.load_hl_spe8(mmu, value),
             OpCode::LdSpHl => self.load_sp_hl(mmu),
             OpCode::Shift(op_index, r8) => self.shift(r8, op_index, mmu, true),
-            // TODO LOIC: should rework teh shift function / opcode so i don't have to import r8hl/A
             OpCode::ShiftA(op_index) => self.shift(R8Hl::Reg(A), op_index, mmu, false),
             OpCode::BitGet(bit_index, r8) => self.bitget_r8(r8, bit_index, mmu),
             OpCode::BitRes(bit_index, r8) => self.bitz_r8(r8, bit_index, mmu),
             OpCode::BitSet(bit_index, r8) => self.bitset_r8(r8, bit_index, mmu),
-
             OpCode::Jp(addr) => self.jump_n16(mmu, addr),
             OpCode::JpCond(cond, addr) => self.jump_cond_n16(mmu, cond, addr),
             OpCode::JpHl => self.jump_hl(),
@@ -62,6 +60,14 @@ impl Cpu {
             OpCode::Ccf => self.ccf(),
             OpCode::Scf => self.scf(),
             OpCode::Daa => self.daa(),
+            OpCode::PushR16(reg) => self.push_r16(mmu, reg),
+            OpCode::PopR16(reg) => self.pop_r16(mmu, reg),
+            OpCode::Halt => self.halt(mmu),
+            OpCode::Di => {
+                self.ime = false;
+                self.ime_scheduled = false;
+            }
+            OpCode::Ei => self.ime_scheduled = true,
             _ => todo!(),
         }
     }

@@ -22,16 +22,13 @@ pub mod flags {
 //     L,
 // }
 
+#[rustfmt::skip]
 #[derive(Default, Debug)]
 pub struct Registers {
-    a: u8,
-    f: u8, // Accumulator | Flags
-    b: u8,
-    c: u8, // General purpose
-    d: u8,
-    e: u8,
-    h: u8,
-    l: u8,
+    a: u8, f: u8, // Accumulator | Flags
+    b: u8, c: u8, // General purpose
+    d: u8, e: u8,
+    h: u8, l: u8,
     sp: u16, // Stack pointer
     pc: u16, // Pointer to the next instruction
 }
@@ -83,6 +80,7 @@ impl Registers {
 
     pub fn get_r16(&self, reg: R16) -> u16 {
         match reg {
+            R16::Af => u16::from_le_bytes([self.f, self.a]),
             R16::Bc => u16::from_le_bytes([self.c, self.b]),
             R16::De => u16::from_le_bytes([self.e, self.d]),
             R16::Hl => u16::from_le_bytes([self.l, self.h]),
@@ -95,6 +93,10 @@ impl Registers {
         let [low, high] = value.to_le_bytes();
 
         match reg {
+            R16::Af => {
+                self.a = high;
+                self.f = low;
+            }
             R16::Bc => {
                 self.b = high;
                 self.c = low;

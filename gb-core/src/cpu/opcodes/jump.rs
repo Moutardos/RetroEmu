@@ -90,5 +90,6 @@ impl Cpu {
     pub fn ret_interrupt(&mut self, mmu: &mut Mmu) {
         self.ret(mmu);
         self.ime = true;
+        self.ime_scheduled = false;
     }
 }

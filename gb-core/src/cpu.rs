@@ -1,6 +1,6 @@
 use crate::{
     cpu::{
-        opcodes::{R8Hl, R16},
+        opcodes::{OpCode, R8Hl, R16},
         registers::Registers,
     },
     mmu::Mmu,
@@ -8,15 +8,18 @@ use crate::{
 
 mod execute;
 mod fetch;
+mod interrupts;
 mod opcodes;
 mod registers;
 
 #[derive(Default, Debug)]
 pub struct Cpu {
     registers: Registers,
-    cycles: u32,
-    // Interrupt Master Enable.
     ime: bool,
+    ime_scheduled: bool,
+    is_halted: bool,
+    halt_bug: bool,
+    cycles: u32,
 }
 
 impl Cpu {
@@ -68,5 +71,35 @@ impl Cpu {
         let low = self.step_u8(mmu);
         let high = self.step_u8(mmu);
         u16::from_le_bytes([low, high])
+    }
+
+    pub fn step(&mut self, mmu: &mut Mmu) {
+        if self.is_halted {
+            self.halt_handler(mmu); // always ticks at least once
+            return;
+        }
+
+        // checks and handles interrupts
+        if let Some(interrupt) = self.interrupt_pending(mmu) {
+            self.interrupt_handler(mmu, interrupt);
+        }
+        if self.ime_scheduled {
+            // delay for enabling ime with EI
+            self.ime_scheduled = false;
+            self.ime = true;
+        }
+
+        print!("{:#06X} = ", self.registers.get_r16(R16::Pc));
+
+        // fetches the opcode and converts it to an instruction
+        let instruction = self.fetch_op(mmu);
+
+        match instruction {
+            OpCode::NotImplemented(code) => println!("{code:X} (not implemented)"),
+            _ => println!("{instruction:?}"),
+        }
+
+        // executes the instruction
+        self.execute_op(mmu, instruction);
     }
 }

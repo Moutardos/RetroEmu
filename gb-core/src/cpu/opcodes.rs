@@ -53,6 +53,7 @@ impl R8Hl {
 }
 #[derive(Debug, Clone, Copy)]
 pub enum R16 {
+    Af,
     Bc,
     De,
     Hl,
@@ -94,7 +95,7 @@ impl CC {
 
 #[derive(Debug, Clone, Copy)]
 pub enum OpCode {
-    // Parti Samy
+    // Loads
     LdR8R8(R8, R8),     // LD r8,r8
     LdR8N8(R8, N8),     // LD r8,n8
     LdR16N16(R16, N16), // LD r16,n16
@@ -117,8 +118,10 @@ pub enum OpCode {
     LdN16PtrSp(N16),    // LD [n16],SP
     LdHlSpe8(E8),       // LD HL,SP+e8
     LdSpHl,             // LD SP,HL
+    PushR16(R16),       // PUSH r16
+    PopR16(R16),        // POP r16
 
-    // Parti Wael
+    // Alu
     Alu(alu::Op, u8),         // ADD/ADC/SUB/SBC/CP/AND/XOR/OR A, r8/[HL]/n8
     Step8(alu::StepOp, R8Hl), // INC/DEC r8/[HL]
     AddHlR16(R16),            // ADD HL, r16
@@ -130,7 +133,10 @@ pub enum OpCode {
     Scf,                      // SCF
     Daa,                      // DAA
 
-    // Parti Loic
+    // Interrupts
+    Halt, // HALT
+    Ei,   // EI (enable interrupt)
+    Di,   // DI (disable interrupt)
 
     // Calls, jump, ret
     Jp(N16),           // JP n16
@@ -154,5 +160,7 @@ pub enum OpCode {
     BitGet(U3, R8Hl), // BIT b3,r8
     BitRes(U3, R8Hl), // RES b3,r8
     BitSet(U3, R8Hl), // SET b3,r8
+
     Nop,
+    NotImplemented(u8),
 }

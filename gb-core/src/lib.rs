@@ -16,6 +16,7 @@ mod cpu;
 pub mod engine;
 mod mmu;
 mod ppu;
+mod utils;
 mod wram;
 
 #[derive(Debug, Clone, Copy)]

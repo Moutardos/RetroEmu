@@ -1,7 +1,10 @@
 // SP point to the last byte available
 
 use crate::{
-    cpu::{Cpu, opcodes::N16},
+    cpu::{
+        Cpu,
+        opcodes::{CC, N16, R16},
+    },
     mmu::Mmu,
 };
 
@@ -33,5 +36,17 @@ impl Cpu {
         let low: u8 = self.pop_u8(mmu);
         let high: u8 = self.pop_u8(mmu);
         u16::from_le_bytes([low, high])
+    }
+
+    // The PUSH operation on any r16 register
+    pub fn push_r16(&mut self, mmu: &mut Mmu, reg: R16) {
+        let value = self.registers.get_r16(reg);
+        self.push_u16(mmu, value);
+    }
+
+    // The POP operation on any r16 register
+    pub fn pop_r16(&mut self, mmu: &mut Mmu, reg: R16) {
+        let value = self.pop_u16(mmu);
+        self.registers.set_r16(reg, value);
     }
 }
