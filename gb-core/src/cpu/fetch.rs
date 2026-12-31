@@ -15,9 +15,7 @@ use crate::{
 // +---+---+---+---+---+---+---+---+
 //             |   c   |
 // x: Famille d'instruction
-// y: Colonne 1: Mostly source
-// z: Colonne 2: Destination, condition, index, sous op-code
-// c: Condition
+// y: Colonne 1: Mostly source z: Colonne 2: Destination, condition, index, sous op-code c: Condition
 // TODO: check the other needed bits
 // BitsOpcode is a helper to access the information
 #[derive(Clone, Copy)]
@@ -74,10 +72,12 @@ impl Cpu {
             0x16 => OpCode::LdR8N8(R8::D, self.step_u8(mmu)),
             0x1A => OpCode::LdAR16Ptr(R16::De),
             0x1E => OpCode::LdR8N8(R8::E, self.step_u8(mmu)),
+            0x21 => OpCode::LdR16N16(R16::Hl, self.step_u16(mmu)),
             0x22 => OpCode::LdHliPtrA,
             0x26 => OpCode::LdR8N8(R8::H, self.step_u8(mmu)),
             0x2A => OpCode::LdAHliPtr,
             0x2E => OpCode::LdR8N8(R8::L, self.step_u8(mmu)),
+            0x31 => OpCode::LdR16N16(R16::Sp, self.step_u16(mmu)),
             0x32 => OpCode::LdHldPtrA,
             0x36 => OpCode::LdHlPtrN8(self.step_u8(mmu)),
             0x3A => OpCode::LdAHldPtr,
@@ -171,18 +171,21 @@ impl Cpu {
             0x39 => OpCode::AddHlR16(R16::Sp),
             0x3B => OpCode::DecR16(R16::Sp),
             0x3F => OpCode::Ccf,
+            // ADD/ADC/SUB/SBC/CP/AND/XOR/OR A, r8/[HL]
             opcode @ 0x80..=0xBF => {
                 let register = R8Hl::from_bits(bit_op.z());
                 let value = self.read_r8(mmu, register);
-                OpCode::Alu(alu::Op::from_bits(bit_op.y()), value) // ADD/ADC/SUB/SBC/CP/AND/XOR/OR A, r8/[HL]
+                OpCode::Alu(alu::Op::from_bits(bit_op.y()), value)
             }
+            // INC/DEC r8/[HL]
             opcode if opcode & 0xC6 == 4 => {
                 let register = R8Hl::from_bits(bit_op.y());
-                OpCode::Step8(alu::StepOp::from_bits(bit_op.z()), register) // INC/DEC r8/[HL]
+                OpCode::Step8(alu::StepOp::from_bits(bit_op.z()), register)
             }
+            // ADD/ADC/SUB/SBC/CP/AND/XOR/OR A, n8
             opcode if opcode & 0xC7 == 0xC6 => {
                 let byte = self.step_u8(mmu);
-                OpCode::Alu(alu::Op::from_bits(bit_op.y()), byte) // ADD/ADC/SUB/SBC/CP/AND/XOR/OR A, n8
+                OpCode::Alu(alu::Op::from_bits(bit_op.y()), byte)
             }
 
             // Bitshift operations on register A

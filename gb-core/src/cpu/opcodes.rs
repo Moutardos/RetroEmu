@@ -16,7 +16,6 @@ type E8 = i8;
 pub type U3 = u8; // 3-bit unsigned bit
 pub type U2 = u8; // 2-bit unsigned bit
 
-// Physical Registers
 #[derive(Debug, Clone, Copy)]
 pub enum R8 {
     A,
@@ -26,12 +25,12 @@ pub enum R8 {
     E,
     H,
     L,
+    F,
 }
 
 #[derive(Debug, Clone, Copy)]
-// Note: This should be R8, and we should rename old R8 by something like Register8
-// Separate the logic between the physical registers (Register8) and the logical registers
-// (R8, R16)
+// This is the physical registers + R8;
+// TODO: Merge it with R8
 pub enum R8Hl {
     Reg(R8),
     Hl,
@@ -84,10 +83,10 @@ pub enum CC {
 impl CC {
     pub fn from_bits(bits: U2) -> Self {
         match bits & 0b11 {
-            0x00 => Self::Nz,
-            0x01 => Self::Z,
-            0x02 => Self::Nc,
-            0x03 => Self::C,
+            0b00 => Self::Nz,
+            0b01 => Self::Z,
+            0b10 => Self::Nc,
+            0b1 => Self::C,
             _ => unreachable!(),
         }
     }

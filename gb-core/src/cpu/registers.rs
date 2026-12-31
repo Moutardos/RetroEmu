@@ -1,4 +1,7 @@
-use crate::cpu::opcodes::{OpCode, R8, R16};
+use crate::{
+    HardwareType,
+    cpu::opcodes::{OpCode, R8, R16},
+};
 
 pub mod flags {
     pub const FLAG_Z: u8 = 0b1000_0000;
@@ -6,21 +9,11 @@ pub mod flags {
     pub const FLAG_H: u8 = 0b0010_0000;
     pub const FLAG_C: u8 = 0b0001_0000;
     // Create the flag to be set via condition for each one
+    #[allow(clippy::fn_params_excessive_bools)]
     pub fn from(z: bool, n: bool, h: bool, c: bool) -> u8 {
-        (z as u8) << 7 | (n as u8) << 6 | (h as u8) << 5 | (c as u8) << 4
+        u8::from(z) << 7 | u8::from(n) << 6 | u8::from(h) << 5 | u8::from(c) << 4
     }
 }
-
-// Physical Registers
-// pub enum Register8 {
-//     A,
-//     B,
-//     C,
-//     D,
-//     E,
-//     H,
-//     L,
-// }
 
 #[rustfmt::skip]
 #[derive(Default, Debug)]
@@ -34,6 +27,31 @@ pub struct Registers {
 }
 
 impl Registers {
+    // https://gbdev.io/pandocs/Power_Up_Sequence.html#cpu-registers
+    // note : il faudra peut etre separer le mode CGB(DMG) et le mode CGB normal
+    pub fn after_boot_state(mode: HardwareType) -> Self {
+        match mode {
+            #[rustfmt::skip]
+            HardwareType::Dmg => Self {
+                a: 0x01, f: 0x80, // https://gbdev.io/pandocs/Power_Up_Sequence.html#footnote-dmg_c
+                b: 0x00, c: 0x13,
+                d: 0x00, e: 0xD8,
+                h: 0x01, l: 0x4D,
+                pc: 0x0100,
+                sp: 0xFFFE,
+            },
+            #[rustfmt::skip]
+            HardwareType::Cgb => Self {
+                a: 0x11, f: 0x80,
+                b: 0x00, c: 0x00,
+                d: 0xFF, e: 0x56,
+                h: 0x00, l: 0x0D,
+                pc: 0x0100,
+                sp: 0xFFFE,
+            },
+        }
+    }
+
     // You should always advance pc when fetching a byte in the cpu!
     pub fn get_inc_pc(&mut self) -> u16 {
         let pc: u16 = self.pc;
@@ -63,6 +81,7 @@ impl Registers {
             R8::E => self.e,
             R8::H => self.h,
             R8::L => self.l,
+            R8::F => self.f,
         }
     }
 
@@ -75,6 +94,7 @@ impl Registers {
             R8::E => self.e = value,
             R8::H => self.h = value,
             R8::L => self.l = value,
+            R8::F => self.f = value,
         }
     }
 

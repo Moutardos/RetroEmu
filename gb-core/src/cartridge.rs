@@ -1,3 +1,5 @@
+use std::{fs, io, path::Path};
+
 // rom et ram sont des vecteurs parce que leur taille varie en fonction des jeux
 pub struct Cartridge {
     rom: Vec<u8>,
@@ -15,9 +17,9 @@ pub enum MbcType {
 }
 
 impl Cartridge {
-    pub fn new(rom: &[u8], ram_size: usize, mbc_type: MbcType) -> Self {
+    pub fn new(rom: Vec<u8>, ram_size: usize, mbc_type: MbcType) -> Self {
         Self {
-            rom: rom.to_vec(),
+            rom,
             ram: vec![0; ram_size],
             mbc_type,
             rom_bank: 1,
@@ -40,4 +42,10 @@ impl Cartridge {
     }
 
     pub fn tick(&mut self) {}
+
+    pub fn load_file(&mut self, path: &Path) -> Result<(), io::Error> {
+        // Ok
+        self.rom = fs::read(path)?;
+        Ok(())
+    }
 }

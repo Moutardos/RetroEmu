@@ -1,4 +1,5 @@
 use crate::{
+    HardwareType,
     cpu::{
         opcodes::{OpCode, R8Hl, R16},
         registers::Registers,
@@ -9,7 +10,10 @@ use crate::{
 mod execute;
 mod fetch;
 mod interrupts;
+#[cfg(not(test))]
 mod opcodes;
+#[cfg(test)]
+pub mod opcodes;
 mod registers;
 
 #[derive(Default, Debug)]
@@ -23,15 +27,32 @@ pub struct Cpu {
 }
 
 impl Cpu {
+    pub fn after_boot_state(mode: HardwareType) -> Self {
+        Self {
+            registers: Registers::after_boot_state(mode),
+            ..Default::default()
+        }
+    }
+
     fn tick(&mut self, mmu: &mut Mmu) {
         mmu.tick();
-        self.cycles += 1;
+        self.cycles = self.cycles.wrapping_add(1);
+
+        #[cfg(test)]
+        mmu.cycles.push((None, None, String::from("---")));
     }
 
     // It's a wrapper from mmu.read() that also inform it that a cycle has passed
     fn read_byte(&mut self, mmu: &mut Mmu, addr: u16) -> u8 {
         let byte: u8 = mmu.read(addr);
         self.tick(mmu);
+
+        #[cfg(test)]
+        {
+            mmu.cycles.pop();
+            mmu.cycles.push((Some(addr), None, String::from("r-m")));
+        }
+
         byte
     }
 
@@ -39,8 +60,14 @@ impl Cpu {
     fn write_byte(&mut self, mmu: &mut Mmu, addr: u16, byte: u8) {
         mmu.write(addr, byte);
         self.tick(mmu);
-    }
 
+        #[cfg(test)]
+        {
+            mmu.cycles.pop();
+            mmu.cycles
+                .push((Some(addr), Some(byte), String::from("-wm")));
+        }
+    }
     // [hl] work as a register and need to be read from mmu
     pub fn read_r8(&mut self, mmu: &mut Mmu, r: R8Hl) -> u8 {
         match r {
@@ -101,5 +128,10 @@ impl Cpu {
 
         // executes the instruction
         self.execute_op(mmu, instruction);
+    }
+
+    #[cfg(test)]
+    pub fn registers(&mut self) -> &mut Registers {
+        &mut self.registers
     }
 }

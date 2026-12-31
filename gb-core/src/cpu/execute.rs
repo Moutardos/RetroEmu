@@ -49,7 +49,6 @@ impl Cpu {
             OpCode::Ret => self.ret(mmu),
             OpCode::RetCond(cond) => self.ret_cond(mmu, cond),
             OpCode::RetI => self.ret_interrupt(mmu),
-            // OpCode::RlcA => self.shift(ShiftOp::Rlc, mmu),
             OpCode::Alu(op, src) => self.alu(op, src),
             OpCode::Step8(op, reg) => self.step8(op, reg, mmu),
             OpCode::AddHlR16(src) => self.add_hl_r16(src, mmu),
