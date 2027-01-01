@@ -13,55 +13,15 @@
     clippy::match_same_arms
 )]
 
-mod audio;
-mod input;
-mod video;
+mod front_sdl;
+mod logger;
 
-use gb_core::{HardwareType, engine::Engine};
-use sdl2::Sdl;
+use front_sdl::FrontSDL;
+use log::{debug, info, warn};
+use logger::Logger;
 use std::{io, path::Path};
 
-struct FrontSDL {
-    sdl2: Sdl,
-    gb: Engine,
-    running: bool,
-    // TODO key_mapping,
-}
-
-impl FrontSDL {
-    pub fn new(hardware: HardwareType) -> Result<Self, String> {
-        let sdl2 = sdl2::init()?;
-        // let engine = Engine::new(hardware)?;
-        let gb = Engine::new(hardware);
-        Ok(Self {
-            sdl2,
-            gb,
-            running: false,
-        })
-    }
-
-    pub fn run(&mut self) {
-        // TODO: running true?
-        self.running = true;
-
-        let frame: &[u8];
-        while self.running {
-            // TODO: faire le temps pour avoir ~= 1Mhz de frequence
-            let input = [0; 8];
-            self.gb.step(&input);
-            // If 1/60
-            // self.draw();
-            // TODO: LOIC
-            // self.make_sound(self.gb.get_sound());
-        }
-    }
-    pub fn load_rom(&mut self, path: &Path) -> Result<(), io::Error> {
-        self.gb.load_rom(path)
-    }
-}
-
 fn main() {
-    //TODO: Alleger le main
     let mut front = match FrontSDL::new(gb_core::HardwareType::Dmg) {
         Ok(front) => front,
         Err(err) => {
@@ -69,8 +29,10 @@ fn main() {
             return;
         }
     };
+    Logger::init();
+    info!(target: "main", "Logger has been initialized");
     let path = Path::new("test-roms/rom.gb");
-    //TODO: change moi ca
+    // TODO: change moi ca
     if let Err(err) = front.load_rom(path) {
         println!("[Error] Couldn't load {}: {}", path.display(), err);
         return;
