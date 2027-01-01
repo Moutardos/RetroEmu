@@ -151,10 +151,10 @@ test_instructions!(
     op_90, op_91, op_92, op_93, op_94, op_95, op_96, op_97, op_98, op_99, op_9a, op_9b, op_9c, op_9d, op_9e, op_9f, 
     op_a0, op_a1, op_a2, op_a3, op_a4, op_a5, op_a6, op_a7, op_a8, op_a9, op_aa, op_ab, op_ac, op_ad, op_ae, op_af, 
     op_b0, op_b1, op_b2, op_b3, op_b4, op_b5, op_b6, op_b7, op_b8, op_b9, op_ba, op_bb, op_bc, op_bd, op_be, op_bf, 
-    op_c0, op_c1, op_c2, op_c3, op_c4, op_c5, op_c6, op_c7, op_c8, op_c9, op_ca, op_cb, op_cc, op_cd, op_ce, op_cf, 
-    op_d0, op_d1, op_d2, op_d3, op_d4, op_d5, op_d6, op_d7, op_d8, op_d9, op_da, op_db, op_dc, op_dd, op_de, op_df, 
-    op_e0, op_e1, op_e2, op_e3, op_e4, op_e5, op_e6, op_e7, op_e8, op_e9, op_ea, op_eb, op_ec, op_ed, op_ee, op_ef, 
-    op_f0, op_f1, op_f2, op_f3, op_f4, op_f5, op_f6, op_f7, op_f8, op_f9, op_fa, op_fb, op_fc, op_fd, op_fe, op_ff
+    op_c0, op_c1, op_c2, op_c3, op_c4, op_c5, op_c6, op_c7, op_c8, op_c9, op_ca, /*cb*/ op_cc, op_cd, op_ce, op_cf, 
+    op_d0, op_d1, op_d2, /*d3*/ op_d4, op_d5, op_d6, op_d7, op_d8, op_d9, op_da, /*db*/ op_dc, /*dd*/ op_de, op_df, 
+    op_e0, op_e1, op_e2, /*e3*/ /*e4*/ op_e5, op_e6, op_e7, op_e8, op_e9, op_ea, /*eb*/ /*ec*/ /*ed*/ op_ee, op_ef, 
+    op_f0, op_f1, op_f2, op_f3, /*f4*/ op_f5, op_f6, op_f7, op_f8, op_f9, op_fa, op_fb, /*fc*/ /*fd*/ op_fe, op_ff
 );
 
 // Prefixed
