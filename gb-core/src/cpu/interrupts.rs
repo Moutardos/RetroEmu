@@ -47,14 +47,10 @@ impl Cpu {
             return None;
         }
 
-        for interrupt in Interrupt::INTERRUPTS {
-            if get_bit(interrupt_enable, interrupt.bit_pos())
+        Interrupt::INTERRUPTS.into_iter().find(|&interrupt| {
+            get_bit(interrupt_enable, interrupt.bit_pos())
                 && get_bit(interrupt_flag, interrupt.bit_pos())
-            {
-                return Some(interrupt);
-            }
-        }
-        None
+        })
     }
 
     pub fn halt(&mut self, mmu: &mut Mmu) {
@@ -69,7 +65,6 @@ impl Cpu {
     pub fn interrupt_handler(&mut self, mmu: &mut Mmu, interrupt: Interrupt) {
         let interrupt_enable = mmu.read(HR::IE as u16);
         let mut interrupt_flag = mmu.read(HR::IF as u16);
-        let mut sp = self.registers.get_r16(R16::Sp);
 
         // reset IME
         self.ime = false;
@@ -78,29 +73,20 @@ impl Cpu {
         set_bit(&mut interrupt_flag, interrupt.bit_pos(), false);
         mmu.write(HR::IF as u16, interrupt_flag);
 
-        // two cpu waits
+        // 2 Tick for internal decision
         self.tick(mmu);
         self.tick(mmu);
-
-        // push pc to the stack
-        let [low, high] = self.registers.get_r16(R16::Pc).to_le_bytes();
-        sp -= 1;
-        self.write_byte(mmu, sp, high);
-        sp -= 1;
-        self.write_byte(mmu, sp, low);
-        self.registers.set_r16(R16::Sp, sp);
-
+        // push pc to the stack, 3 ticks
+        self.push_r16(mmu, R16::Pc);
         // call interrupt handler
         self.registers.set_r16(R16::Pc, interrupt as u16);
-        self.tick(mmu);
     }
 
     pub fn halt_handler(&mut self, mmu: &mut Mmu) {
         self.tick(mmu);
 
-        let interrupt = match self.interrupt_pending(mmu) {
-            Some(interrput) => interrput,
-            None => return, // no interrupt is pending -> cpu stays asleep
+        let Some(interrupt) = self.interrupt_pending(mmu) else {
+            return;
         };
 
         self.is_halted = false;
