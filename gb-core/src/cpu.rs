@@ -8,7 +8,7 @@ use crate::{
     },
     mmu::Mmu,
 };
-use std::fmt::Write;
+use std::fmt::{self, Write};
 
 mod execute;
 mod fetch;
@@ -19,7 +19,7 @@ mod opcodes;
 pub mod opcodes;
 mod registers;
 
-#[derive(Default, Debug)]
+#[derive(Default, Debug, Copy, Clone, PartialEq, Eq)]
 pub struct Cpu {
     registers: Registers,
     ime: bool,
@@ -27,6 +27,25 @@ pub struct Cpu {
     is_halted: bool,
     halt_bug: bool,
     cycles: u32,
+}
+
+impl std::fmt::Display for Cpu {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "CPU  cycles={}  IME={}", self.cycles, u8::from(self.ime));
+        if self.ime_scheduled {
+            write!(f, " EI-SCHEDULE")?;
+        }
+        if self.is_halted {
+            write!(f, " HALTED")?;
+        }
+        if self.halt_bug {
+            write!(f, " HALT-BUG")?;
+        }
+        for line in self.registers.to_string().lines() {
+            write!(f, "\n  {line}");
+        }
+        Ok(())
+    }
 }
 
 impl Cpu {

@@ -2,6 +2,7 @@ use crate::{
     HardwareType,
     cpu::opcodes::{OpCode, R8, R16},
 };
+use std::fmt;
 
 pub mod flags {
     pub const FLAG_Z: u8 = 0b1000_0000;
@@ -16,7 +17,7 @@ pub mod flags {
 }
 
 #[rustfmt::skip]
-#[derive(Default, Debug)]
+#[derive(Default, Debug, Copy, Clone, Eq, PartialEq)]
 pub struct Registers {
     a: u8, f: u8, // Accumulator | Flags
     b: u8, c: u8, // General purpose
@@ -24,6 +25,22 @@ pub struct Registers {
     h: u8, l: u8,
     sp: u16, // Stack pointer
     pc: u16, // Pointer to the next instruction
+}
+
+impl fmt::Display for Registers {
+    #[rustfmt::skip]
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "AF={:02X}{:02X} BC={:02X}{:02X}\nDE={:02X}{:02X} HL={:02X}{:02X}\nSP={:04X} PC={:04X}\n[{}{}{}{}]",
+            self.a, self.f, self.b, self.c, self.d, self.e, self.h, self.l,
+            self.sp, self.pc,
+            if self.f & flags::FLAG_Z != 0 { 'Z' } else {'X'},
+            if self.f & flags::FLAG_N != 0 { 'N' } else {'X'},
+            if self.f & flags::FLAG_H != 0 { 'H' } else {'X'},
+            if self.f & flags::FLAG_C != 0 { 'C' } else {'X'},
+        )
+    }
 }
 
 impl Registers {
