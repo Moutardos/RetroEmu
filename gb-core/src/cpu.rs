@@ -1,3 +1,5 @@
+use log::debug;
+
 use crate::{
     HardwareType,
     cpu::{
@@ -6,6 +8,7 @@ use crate::{
     },
     mmu::Mmu,
 };
+use std::fmt::Write;
 
 mod execute;
 mod fetch;
@@ -116,16 +119,16 @@ impl Cpu {
             self.ime = true;
         }
 
-        print!("{:#06X} = ", self.registers.get_r16(R16::Pc));
+        let mut instruction_log = format!("{:#06X} = ", self.registers.get_r16(R16::Pc));
 
         // fetches the opcode and converts it to an instruction
         let instruction = self.fetch_op(mmu);
 
         match instruction {
-            OpCode::NotImplemented(code) => println!("{code:X} (not implemented)"),
-            _ => println!("{instruction:?}"),
-        }
-
+            OpCode::NotImplemented(code) => write!(instruction_log, "{code:02X} (not implemented)"),
+            _ => write!(instruction_log, "{instruction:?}"),
+        };
+        debug!("{instruction_log}");
         // executes the instruction
         self.execute_op(mmu, instruction);
     }

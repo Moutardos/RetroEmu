@@ -2,12 +2,10 @@ use serde::Deserialize;
 use std::{env, fs, path::Path};
 
 use crate::{
-    HardwareType,
-    cpu::{
+    HardwareType, cpu::{
         Cpu,
         opcodes::{R8, R16},
-    },
-    mmu::Mmu,
+    }, mmu::Mmu, tests::init_test_logger,
 };
 
 #[derive(Deserialize)]
@@ -69,6 +67,7 @@ fn set_ram(mmu: &mut Mmu, state: &State) {
 
 #[allow(clippy::many_single_char_names)]
 fn test_op(file_name: &str) {
+    init_test_logger();
     let path = Path::new("tests/sm83/v1/").join(file_name);
     let file = fs::read_to_string(&path).unwrap_or_else(|_| panic!("file not found {path:?}"));
     let cases: Vec<Test> =

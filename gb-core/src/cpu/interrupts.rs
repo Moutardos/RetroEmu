@@ -86,6 +86,7 @@ impl Cpu {
         self.tick(mmu);
 
         let Some(interrupt) = self.interrupt_pending(mmu) else {
+            // no interrupt is pending -> cpu stays asleep
             return;
         };
 
