@@ -35,10 +35,10 @@ fn main() {
     info!("hello");
     warn!("careful!");
     let path = Path::new("test-roms/rom.gb");
-    //TODO: change moi ca
-    // if let Err(err) = front.load_rom(path) {
-    //     println!("[Error] Couldn't load {}: {}", path.display(), err);
-    //     return;
-    // }
+    // TODO: change moi ca
+    if let Err(err) = front.load_rom(path) {
+        println!("[Error] Couldn't load {}: {}", path.display(), err);
+        return;
+    }
     front.run();
 }
