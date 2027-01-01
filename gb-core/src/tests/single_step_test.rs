@@ -66,8 +66,7 @@ fn set_ram(mmu: &mut Mmu, state: &State) {
     let ram = &mut mmu.mem;
     for (addr, value) in &state.ram {
         ram[*addr as usize] = *value;
-    }
-}
+    } }
 
 /// Main idea for the assert: try to make a display that should be the same.
 /// `pretty_assertions` will display the diff
@@ -92,8 +91,8 @@ fn test_op(file_name: &str) {
         cpu.step(&mut mmu);
         // Comparing registers/ cpu value
         assert_eq!(
-            cpu.registers(),
-            target_cpu.registers(),
+            format!("{}", cpu.registers()),
+            format!("{}", target_cpu.registers()),
             "[{} registers] left: yours, right: target",
             case.name
         );

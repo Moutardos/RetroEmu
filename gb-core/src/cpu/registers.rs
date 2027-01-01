@@ -32,13 +32,13 @@ impl fmt::Display for Registers {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(
             f,
-            "AF={:02X}{:02X} BC={:02X}{:02X}\nDE={:02X}{:02X} HL={:02X}{:02X}\nSP={:04X} PC={:04X}\n[{}{}{}{}]",
+            "A={:02X}, F={:02X}\nB={:02X}, C={:02X}\nD={:02X}, E={:02X}\nH={:02X}, L={:02X}\nSP={:04X}\nPC={:04X}\nFLAGS = [{}{}{}{}]",
             self.a, self.f, self.b, self.c, self.d, self.e, self.h, self.l,
             self.sp, self.pc,
-            if self.f & flags::FLAG_Z != 0 { 'Z' } else {'X'},
-            if self.f & flags::FLAG_N != 0 { 'N' } else {'X'},
-            if self.f & flags::FLAG_H != 0 { 'H' } else {'X'},
-            if self.f & flags::FLAG_C != 0 { 'C' } else {'X'},
+            if self.f & flags::FLAG_Z != 0 { 'Z' } else {'-'},
+            if self.f & flags::FLAG_N != 0 { 'N' } else {'-'},
+            if self.f & flags::FLAG_H != 0 { 'H' } else {'-'},
+            if self.f & flags::FLAG_C != 0 { 'C' } else {'-'},
         )
     }
 }
