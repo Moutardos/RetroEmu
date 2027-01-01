@@ -31,9 +31,6 @@ fn main() {
     };
     Logger::init();
     info!(target: "main", "Logger has been initialized");
-    debug!(target: "wram", "debuggg");
-    info!("hello");
-    warn!("careful!");
     let path = Path::new("test-roms/rom.gb");
     // TODO: change moi ca
     if let Err(err) = front.load_rom(path) {
