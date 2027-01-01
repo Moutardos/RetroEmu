@@ -1,11 +1,15 @@
+use pretty_assertions::assert_eq;
 use serde::Deserialize;
 use std::{env, fs, path::Path};
 
 use crate::{
-    HardwareType, cpu::{
+    HardwareType,
+    cpu::{
         Cpu,
         opcodes::{R8, R16},
-    }, mmu::Mmu, tests::init_test_logger,
+    },
+    mmu::Mmu,
+    tests::init_test_logger,
 };
 
 #[derive(Deserialize)]
@@ -65,6 +69,8 @@ fn set_ram(mmu: &mut Mmu, state: &State) {
     }
 }
 
+/// Main idea for the assert: try to make a display that should be the same.
+/// `pretty_assertions` will display the diff
 #[allow(clippy::many_single_char_names)]
 fn test_op(file_name: &str) {
     init_test_logger();
@@ -75,46 +81,39 @@ fn test_op(file_name: &str) {
     for case in cases {
         let mut cpu = Cpu::default();
         let mut mmu = Mmu::new(HardwareType::Dmg);
-
+        let mut target_cpu = cpu;
+        let mut target_mmu = Mmu::new(HardwareType::Dmg);
         set_register(&mut cpu, &case.initial);
         set_ram(&mut mmu, &case.initial);
 
+        set_register(&mut target_cpu, &case.expected);
+        set_ram(&mut mmu, &case.expected);
         // single step
         cpu.step(&mut mmu);
-
-        // checking registers
-        let registers = cpu.registers();
-        let pc = registers.get_r16(R16::Pc);
-        let sp = registers.get_r16(R16::Sp);
-        let a = registers.get_r8(R8::A);
-        let b = registers.get_r8(R8::B);
-        let c = registers.get_r8(R8::C);
-        let d = registers.get_r8(R8::D);
-        let e = registers.get_r8(R8::E);
-        let f = registers.get_r8(R8::F);
-        let h = registers.get_r8(R8::H);
-        let l = registers.get_r8(R8::L);
-
-        // compares each register with its case.expected one
-        assert_regs!(case; pc, sp, a, b, c, d, e, f, h, l);
+        // Comparing registers/ cpu value
+        assert_eq!(
+            cpu.registers(),
+            target_cpu.registers(),
+            "[{} registers] left: yours, right: target",
+            case.name
+        );
 
         // checking ram
         let ram = &mmu.mem;
         for (addr, value) in case.expected.ram {
+            let actual = ram[usize::from(addr)];
             assert_eq!(
-                ram[addr as usize], value,
-                "{}  byte at address {} is {}, expected {}",
-                case.name, addr, ram[addr as usize], value
+                format!("{addr:#06X}: {actual:#04X}"),
+                format!("{addr:#06X}: {value:#04X}"),
+                "[{} ram]  left: yours, right: target",
+                case.name
             );
         }
-
-        // checking cycles
         assert_eq!(
-            mmu.cycles.len(),
-            case.cycles.len(),
-            "number of cycles: {}, expected {}",
-            mmu.cycles.len(),
-            case.cycles.len()
+            format!("{} M-Cycles", mmu.cycles.len()),
+            format!("{} M-Cycles", case.cycles.len()),
+            "[{} cycles] left: yours, right: target",
+            case.name
         );
     }
 }
