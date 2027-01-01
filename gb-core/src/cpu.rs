@@ -1,4 +1,4 @@
-use log::debug;
+use log::{debug, trace};
 
 use crate::{
     HardwareType,
@@ -128,7 +128,7 @@ impl Cpu {
             OpCode::NotImplemented(code) => write!(instruction_log, "{code:02X} (not implemented)"),
             _ => write!(instruction_log, "{instruction:?}"),
         };
-        debug!("{instruction_log}");
+        trace!("{instruction_log}");
         // executes the instruction
         self.execute_op(mmu, instruction);
     }
